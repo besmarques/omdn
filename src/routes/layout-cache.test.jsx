@@ -4,10 +4,19 @@ import { headers as authHeaders } from './auth-layout';
 import { headers as publicHeaders } from './public-layout';
 
 describe('route layout cache policies', () => {
-	it('marks public pages as revalidatable without account-specific data', () => {
-		expect(publicHeaders()).toEqual({
-			'Cache-Control': 'public, max-age=0, must-revalidate',
+	it('forwards the public loader cache headers', () => {
+		const loaderHeaders = new Headers({
+			'Cache-Control':
+				'public, max-age=0, must-revalidate',
+			Vary: 'Cookie',
 		});
+
+		const result = publicHeaders({ loaderHeaders });
+
+		expect(result.get('Cache-Control')).toBe(
+			'public, max-age=0, must-revalidate',
+		);
+		expect(result.get('Vary')).toBe('Cookie');
 	});
 
 	it('prevents authentication pages from being stored', () => {
