@@ -76,6 +76,7 @@ describe('requireAuth', () => {
 		await requireAuth(db)(req, res, next);
 
 		expect(req.auth).toEqual({
+                        backofficeLocale: 'en',
 			user,
 			roles: ['administrator'],
 			permissions: ['users.manage', 'posts.create'],

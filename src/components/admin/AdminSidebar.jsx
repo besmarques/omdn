@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import {
 	BookOpen,
 	ChevronLeft,
@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router';
 
+import { useBackofficeTranslation } from '../../i18n/BackofficeI18n';
+
 const storageKey = 'omdn.adminSidebarCollapsed';
 
 function SidebarLink({
@@ -28,9 +30,7 @@ function SidebarLink({
 	return (
 		<Link
 			className={`flex min-h-9 items-center rounded-md px-2 hover:bg-muted ${
-				collapsed
-					? 'justify-center'
-					: 'gap-2'
+				collapsed ? 'justify-center' : 'gap-2'
 			}`}
 			reloadDocument={reloadDocument}
 			title={collapsed ? label : undefined}
@@ -55,6 +55,8 @@ export default function AdminSidebar({
 	collapsed,
 	onCollapsedChange,
 }) {
+	const t = useBackofficeTranslation();
+
 	useEffect(() => {
 		const savedValue =
 			globalThis.localStorage?.getItem(storageKey);
@@ -76,7 +78,7 @@ export default function AdminSidebar({
 	}
 
 	return (
-		<aside className="overflow-hidden border-r bg-background p-4">
+		<aside className="border-r bg-background p-4 md:sticky md:top-10 md:h-[calc(100vh-2.5rem)] md:self-start md:overflow-y-auto md:overscroll-y-contain">
 			<nav
 				aria-label="Dashboard navigation"
 				className="grid gap-2"
@@ -84,17 +86,12 @@ export default function AdminSidebar({
 				<SidebarLink
 					collapsed={collapsed}
 					icon={LayoutDashboard}
-					label="Dashboard"
+					label={t('admin.dashboard')}
 					to="/admin"
 				/>
 
 				{canManagePosts && (
 					<section>
-						{!collapsed && (
-							<h2 className="font-semibold">
-								Content
-							</h2>
-						)}
 
 						<div
 							className={
@@ -106,7 +103,7 @@ export default function AdminSidebar({
 							<section>
 								{!collapsed && (
 									<h3 className="font-medium">
-										Recipes
+										{t('admin.recipes')}
 									</h3>
 								)}
 
@@ -120,7 +117,9 @@ export default function AdminSidebar({
 									<SidebarLink
 										collapsed={collapsed}
 										icon={BookOpen}
-										label="All recipes"
+										label={t(
+											'admin.recipes.all',
+										)}
 										to="/admin/recipes"
 									/>
 
@@ -128,8 +127,9 @@ export default function AdminSidebar({
 										<SidebarLink
 											collapsed={collapsed}
 											icon={FilePlus}
-											label="Add recipe"
-											reloadDocument
+											label={t(
+												'admin.recipes.add',
+											)}
 											to="/admin/recipes/new"
 										/>
 									)}
@@ -141,14 +141,18 @@ export default function AdminSidebar({
 											<SidebarLink
 												collapsed={collapsed}
 												icon={FolderTree}
-												label="Recipe categories"
+												label={t(
+													'admin.recipes.categories',
+												)}
 												to="/admin/recipe/categories"
 											/>
 
 											<SidebarLink
 												collapsed={collapsed}
 												icon={Tags}
-												label="Recipe tags"
+												label={t(
+													'admin.recipes.tags',
+												)}
 												to="/admin/recipe/tags"
 											/>
 										</>
@@ -159,7 +163,7 @@ export default function AdminSidebar({
 							<section>
 								{!collapsed && (
 									<h3 className="font-medium">
-										Articles
+										{t('admin.articles')}
 									</h3>
 								)}
 
@@ -173,7 +177,9 @@ export default function AdminSidebar({
 									<SidebarLink
 										collapsed={collapsed}
 										icon={Files}
-										label="All articles"
+										label={t(
+											'admin.articles.all',
+										)}
 										to="/admin/articles"
 									/>
 
@@ -181,8 +187,9 @@ export default function AdminSidebar({
 										<SidebarLink
 											collapsed={collapsed}
 											icon={FilePlus}
-											label="Add article"
-											reloadDocument
+											label={t(
+												'admin.articles.add',
+											)}
 											to="/admin/articles/new"
 										/>
 									)}
@@ -194,14 +201,18 @@ export default function AdminSidebar({
 											<SidebarLink
 												collapsed={collapsed}
 												icon={FolderTree}
-												label="Article categories"
+												label={t(
+													'admin.articles.categories',
+												)}
 												to="/admin/article/categories"
 											/>
 
 											<SidebarLink
 												collapsed={collapsed}
 												icon={Tags}
-												label="Article tags"
+												label={t(
+													'admin.articles.tags',
+												)}
 												to="/admin/article/tags"
 											/>
 										</>
@@ -216,7 +227,7 @@ export default function AdminSidebar({
 					<SidebarLink
 						collapsed={collapsed}
 						icon={Image}
-						label="Media Library"
+						label={t('admin.mediaLibrary')}
 						to="/admin/media"
 					/>
 				)}
@@ -227,7 +238,7 @@ export default function AdminSidebar({
 					<SidebarLink
 						collapsed={collapsed}
 						icon={Users}
-						label="Users"
+						label={t('admin.users')}
 						to="/admin/users"
 					/>
 				)}
@@ -238,7 +249,7 @@ export default function AdminSidebar({
 					<SidebarLink
 						collapsed={collapsed}
 						icon={UserCog}
-						label="Roles"
+						label={t('admin.roles')}
 						to="/admin/roles"
 					/>
 				)}
@@ -250,14 +261,16 @@ export default function AdminSidebar({
 						<SidebarLink
 							collapsed={collapsed}
 							icon={Settings}
-							label="Settings"
+							label={t('admin.settings')}
 							to="/admin/settings"
 						/>
 
 						<SidebarLink
 							collapsed={collapsed}
 							icon={Image}
-							label="Media settings"
+							label={t(
+								'admin.mediaSettings',
+							)}
 							to="/admin/settings/media"
 						/>
 					</>
@@ -266,7 +279,7 @@ export default function AdminSidebar({
 				<SidebarLink
 					collapsed={collapsed}
 					icon={LockKeyhole}
-					label="Account security"
+					label={t('admin.accountSecurity')}
 					to="/admin/security"
 				/>
 
@@ -279,7 +292,7 @@ export default function AdminSidebar({
 					}`}
 					title={
 						collapsed
-							? 'Expand menu'
+							? t('admin.expandMenu')
 							: undefined
 					}
 					type="button"
@@ -302,7 +315,7 @@ export default function AdminSidebar({
 							collapsed ? 'sr-only' : ''
 						}
 					>
-						Collapse menu
+						{t('admin.collapseMenu')}
 					</span>
 				</button>
 			</nav>

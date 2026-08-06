@@ -27,6 +27,7 @@ function createTestApp(auth) {
 describe('account routes', () => {
 	it('returns the authentication data for the current account', async () => {
 		const auth = {
+                        backofficeLocale: 'pt',
 			user: {
 				id: 42,
 				email: 'test@example.com',
