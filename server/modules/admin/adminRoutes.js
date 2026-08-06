@@ -4,11 +4,11 @@ import multer from 'multer';
 import requirePermission from '#server/modules/auth/shared/middleware/requirePermission';
 
 export default function createAdminRoutes({
+	adminAccessController,
 	articleController,
 	contentTypeController,
 	editPostController,
 	mediaController,
-	platformSettingsController,
 	postLifecycleController,
 	recipeController,
 	testAdminAccessController,
@@ -29,6 +29,42 @@ export default function createAdminRoutes({
 		testAdminAccessController,
 	);
 
+	router.get(
+		'/users',
+		requirePermission('users.manage'),
+		adminAccessController.listUsers,
+	);
+
+	router.post(
+		'/users',
+		requirePermission('users.manage'),
+		adminAccessController.createUser,
+	);
+
+	router.put(
+		'/users/:id',
+		requirePermission('users.manage'),
+		adminAccessController.updateUser,
+	);
+
+	router.get(
+		'/roles',
+		requirePermission('roles.manage'),
+		adminAccessController.listRoles,
+	);
+
+	router.post(
+		'/roles',
+		requirePermission('roles.manage'),
+		adminAccessController.createRole,
+	);
+
+	router.put(
+		'/roles/:id',
+		requirePermission('roles.manage'),
+		adminAccessController.updateRole,
+	);
+
 	router.post(
 		'/recipes',
 		requirePermission('posts.create'),
@@ -42,31 +78,26 @@ export default function createAdminRoutes({
 	);
 
 	router.get('/media', mediaController.list);
+
 	router.post(
 		'/media',
 		upload.single('image'),
 		mediaController.upload,
 	);
-	router.get('/media/settings', mediaController.settings);
+
+	router.get(
+		'/media/settings',
+		mediaController.settings,
+	);
+
 	router.put(
 		'/media/settings',
 		mediaController.updateSettings,
 	);
+
 	router.get(
 		'/media/:id/files/:variant',
 		mediaController.file,
-	);
-
-	router.get(
-		'/settings',
-		requirePermission('settings.manage'),
-		platformSettingsController.get,
-	);
-
-	router.put(
-		'/settings',
-		requirePermission('settings.manage'),
-		platformSettingsController.update,
 	);
 
 	router.get(

@@ -1,11 +1,34 @@
 import { redirect } from 'react-router';
-import AdminSectionPage from '../pages/AdminSectionPage';
-import { principalContext } from '#framework/contexts';
 
-export function loader({ context }) {
-	if (!context.get(principalContext).permissions.includes('users.manage')) throw redirect('/admin');
-	return null;
+import AdminUsersPage from '../pages/AdminUsersPage';
+
+import {
+	applicationServicesContext,
+	principalContext,
+} from '#framework/contexts';
+
+export async function loader({ context }) {
+	const principal = context.get(principalContext);
+
+	if (!principal.permissions.includes('users.manage')) {
+		throw redirect('/admin');
+	}
+
+	const { adminAccess } = context.get(
+		applicationServicesContext,
+	);
+
+	return {
+		currentUserId: Number(principal.user.id),
+		directory: await adminAccess.listUsers(),
+	};
 }
-export default function AdminUsersRoute() {
-	return <AdminSectionPage title="Users" description="User management will be implemented here." />;
+
+export default function AdminUsersRoute({ loaderData }) {
+	return (
+		<AdminUsersPage
+			currentUserId={loaderData.currentUserId}
+			initialDirectory={loaderData.directory}
+		/>
+	);
 }

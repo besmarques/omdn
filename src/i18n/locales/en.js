@@ -6,13 +6,13 @@ const en = Object.freeze({
 	'admin.articles.categories': 'Article categories',
 	'admin.articles.tags': 'Article tags',
 	'admin.collapseMenu': 'Collapse menu',
-	'admin.content': 'Content',
 	'admin.dashboard': 'Dashboard',
 	'admin.expandMenu': 'Expand menu',
 	'admin.logout': 'Logout',
 	'admin.loggingOut': 'Logging out…',
 	'admin.mediaLibrary': 'Media Library',
-	'admin.mediaSettings': 'Media settings',
+	'admin.mediaSettings': 'Media',
+	'admin.profile': 'Profile',
 	'admin.recipes': 'Recipes',
 	'admin.recipes.add': 'Add recipe',
 	'admin.recipes.all': 'All recipes',
@@ -23,24 +23,72 @@ const en = Object.freeze({
 	'admin.users': 'Users',
 	'admin.viewWebsite': 'View website',
 
-	'settings.backoffice': 'Backoffice',
-	'settings.defaultLanguage': 'Default language',
-	'settings.description':
-		'Configure global platform and backoffice options.',
-	'settings.languageHelp':
-		'This is the default language used by the administration area.',
-	'settings.loading': 'Loading…',
-	'settings.otherSettings': 'Other settings',
-	'settings.save': 'Save settings',
-	'settings.saved': 'Platform settings saved',
-	'settings.saving': 'Saving…',
-	'settings.title': 'Settings',
-	'settings.unableToContact':
+	'common.cancel': 'Cancel',
+	'common.create': 'Create',
+	'common.edit': 'Edit',
+	'common.save': 'Save',
+	'common.saving': 'Saving…',
+
+	'profile.description':
+		'Manage your personal account information and backoffice preferences.',
+	'profile.displayName': 'Display name',
+	'profile.email': 'Email address',
+	'profile.language': 'Backoffice language',
+	'profile.languageHelp':
+		'This language applies only to your account.',
+	'profile.manageSecurity': 'Manage account security',
+	'profile.personalDetails': 'Personal details',
+	'profile.save': 'Save profile',
+	'profile.saved': 'Profile updated',
+	'profile.saving': 'Saving…',
+	'profile.securityDescription':
+		'Manage two-factor authentication and recovery codes.',
+	'profile.securityTitle': 'Account security',
+	'profile.title': 'Profile',
+	'profile.unableToContact':
 		'Unable to contact the server',
-	'settings.unableToLoad':
-		'Unable to load platform settings',
-	'settings.unableToSave':
-		'Unable to save platform settings',
+	'profile.unableToSave': 'Unable to save profile',
+
+	'users.add': 'Add user',
+	'users.column.actions': 'Actions',
+	'users.column.email': 'Email',
+	'users.column.lastLogin': 'Last login',
+	'users.column.name': 'Name',
+	'users.column.roles': 'Roles',
+	'users.column.status': 'Status',
+	'users.created': 'User created',
+	'users.description':
+		'Manage user accounts, access status, and role assignments.',
+	'users.empty': 'No users match this search.',
+	'users.manageInProfile': 'Use Profile',
+	'users.password': 'Initial password',
+	'users.search': 'Search users',
+	'users.status.active': 'Active',
+	'users.status.blocked': 'Blocked',
+	'users.status.pending': 'Pending',
+	'users.title': 'Users',
+	'users.unableToContact':
+		'Unable to contact the server',
+	'users.unableToSave': 'Unable to save user',
+	'users.updated': 'User updated',
+	'users.you': 'You',
+
+	'roles.add': 'Add role',
+	'roles.column.actions': 'Actions',
+	'roles.column.name': 'Role',
+	'roles.column.permissions': 'Permissions',
+	'roles.column.users': 'Users',
+	'roles.created': 'Role created',
+	'roles.description':
+		'Manage roles and the permissions assigned to each role.',
+	'roles.empty': 'No roles match this search.',
+	'roles.search': 'Search roles',
+	'roles.slug': 'Slug',
+	'roles.title': 'Roles',
+	'roles.unableToContact':
+		'Unable to contact the server',
+	'roles.unableToSave': 'Unable to save role',
+	'roles.updated': 'Role updated',
 });
 
 export default en;

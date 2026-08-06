@@ -2,7 +2,7 @@ import createMailService from '#server/mail/createMailService';
 import createSessionMiddleware from '#server/middleware/sessionMiddleware';
 import createDeletedAccountCleanupRepository from '#server/modules/account/deletedAccountCleanup/deletedAccountCleanupRepository';
 import createDeletedAccountCleanupWorker from '#server/modules/account/deletedAccountCleanup/deletedAccountCleanupWorker';
-import createPlatformSettingsRepository from '#server/modules/admin/settings/platformSettingsRepository';
+import createAdminAccessRepository from '#server/modules/admin/access/adminAccessRepository';
 import createAuthEventOutboxRepository from '#server/modules/auth/shared/events/authEventOutboxRepository';
 import createAuthEventOutboxWorker from '#server/modules/auth/shared/events/authEventOutboxWorker';
 import createAuthEventRepository from '#server/modules/auth/shared/events/authEventRepository';
@@ -66,8 +66,8 @@ export default function createApplicationServices(db, config) {
 	const contentTypeSettings =
 		createContentTypeSettingsRepository(db);
 
-	const platformSettings =
-		createPlatformSettingsRepository(db);
+	const adminAccessRepository =
+		createAdminAccessRepository(db);
 
 	const publicationScheduleWorker =
 		createPublicationScheduleWorker({
@@ -76,8 +76,11 @@ export default function createApplicationServices(db, config) {
 		});
 
 	const framework = Object.freeze({
+		adminAccess: Object.freeze({
+			listRoles: adminAccessRepository.listRoles,
+			listUsers: adminAccessRepository.listUsers,
+		}),
 		contentTypeSettings,
-		platformSettings,
 		publicArticles,
 		publicBaseUrl: config.publicBaseUrl,
 		publicRecipes,
@@ -85,7 +88,6 @@ export default function createApplicationServices(db, config) {
 
 	return Object.freeze({
 		authenticated: requireAuth(db),
-
 		authEventService,
 
 		createRateLimitStore: (namespace) =>

@@ -17,15 +17,11 @@ export default function resolvePrincipal(db) {
 						users.id,
 						users.email,
 						users.display_name,
+						users.backoffice_locale,
 						users.status,
 						users.email_verified_at,
 						users.last_login_at,
-						users.created_at,
-						(
-							SELECT backoffice_locale
-							FROM platform_settings
-							WHERE id = 1
-						) AS backoffice_locale
+						users.created_at
 					FROM users
 					WHERE users.id = ?
 						AND users.status = 'active'

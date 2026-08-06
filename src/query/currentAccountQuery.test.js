@@ -8,6 +8,7 @@ import {
 
 vi.mock('../api/authApi', () => ({
 	getCurrentAccount: vi.fn(),
+	updateCurrentAccountProfile: vi.fn(),
 }));
 
 import { getCurrentAccount } from '../api/authApi';
