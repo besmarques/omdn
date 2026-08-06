@@ -1,9 +1,14 @@
 import {
 	queryOptions,
+	useMutation,
 	useQuery,
+	useQueryClient,
 } from '@tanstack/react-query';
 
-import { getCurrentAccount } from '../api/authApi';
+import {
+	getCurrentAccount,
+	updateCurrentAccountProfile,
+} from '../api/authApi';
 
 const supportedBackofficeLocales = new Set([
 	'en',
@@ -86,5 +91,26 @@ export function useCurrentAccount(options = {}) {
 	return useQuery({
 		...currentAccountQueryOptions(),
 		...options,
+	});
+}
+
+export function useUpdateCurrentAccountProfile() {
+	const queryClient = useQueryClient();
+
+	return useMutation({
+		mutationFn: updateCurrentAccountProfile,
+
+		onSuccess(result) {
+			if (!result.ok) {
+				return;
+			}
+
+			queryClient.setQueryData(
+				currentAccountQueryKey,
+				normalizeCurrentAccount(
+					result.body?.data,
+				),
+			);
+		},
 	});
 }

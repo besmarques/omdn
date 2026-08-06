@@ -17,13 +17,15 @@ export default function AdminBar({ account }) {
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
 	const [message, setMessage] = useState('');
-	const [submitting, setSubmitting] = useState(false);
+	const [submitting, setSubmitting] =
+		useState(false);
 
 	if (!account?.authenticated) {
 		return null;
 	}
 
-	const insideAdmin = location.pathname.startsWith('/admin');
+	const insideAdmin =
+		location.pathname.startsWith('/admin');
 
 	async function handleLogout() {
 		setMessage('');
@@ -34,7 +36,8 @@ export default function AdminBar({ account }) {
 
 			if (!result.ok) {
 				setMessage(
-					result.body?.message ?? 'Logout failed',
+					result.body?.message ??
+						'Logout failed',
 				);
 				return;
 			}
@@ -49,7 +52,9 @@ export default function AdminBar({ account }) {
 				unauthenticatedAccount,
 			);
 
-			navigate('/omdn-admin', { replace: true });
+			navigate('/omdn-admin', {
+				replace: true,
+			});
 		} catch (error) {
 			setMessage(
 				error.message ||
@@ -82,10 +87,10 @@ export default function AdminBar({ account }) {
 				</nav>
 
 				<div className="flex items-center gap-4">
-					<span>
+					<Link to="/admin/profile">
 						{account.user.displayName ||
 							account.user.email}
-					</span>
+					</Link>
 
 					<button
 						disabled={submitting}

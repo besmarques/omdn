@@ -3,13 +3,13 @@ import {
 	BookOpen,
 	ChevronLeft,
 	ChevronRight,
+	CircleUserRound,
 	FilePlus,
 	Files,
 	FolderTree,
 	Image,
 	LayoutDashboard,
 	LockKeyhole,
-	Settings,
 	Tags,
 	UserCog,
 	Users,
@@ -24,15 +24,15 @@ function SidebarLink({
 	collapsed,
 	icon: Icon,
 	label,
-	reloadDocument = false,
 	to,
 }) {
 	return (
 		<Link
 			className={`flex min-h-9 items-center rounded-md px-2 hover:bg-muted ${
-				collapsed ? 'justify-center' : 'gap-2'
+				collapsed
+					? 'justify-center'
+					: 'gap-2'
 			}`}
-			reloadDocument={reloadDocument}
 			title={collapsed ? label : undefined}
 			to={to}
 		>
@@ -48,6 +48,32 @@ function SidebarLink({
 	);
 }
 
+function SidebarGroup({
+	children,
+	collapsed,
+	label,
+}) {
+	return (
+		<section className="mt-2 grid gap-1">
+			{!collapsed && (
+				<h2 className="px-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+					{label}
+				</h2>
+			)}
+
+			<div
+				className={
+					collapsed
+						? 'grid gap-1'
+						: 'ml-3 grid gap-1'
+				}
+			>
+				{children}
+			</div>
+		</section>
+	);
+}
+
 export default function AdminSidebar({
 	account,
 	canCreatePosts,
@@ -56,6 +82,20 @@ export default function AdminSidebar({
 	onCollapsedChange,
 }) {
 	const t = useBackofficeTranslation();
+
+	const canManageMediaSettings =
+		account.permissions.includes('settings.manage');
+
+	const canManageUsers =
+		account.permissions.includes('users.manage');
+
+	const canManageRoles =
+		account.permissions.includes('roles.manage');
+
+	const canOpenSettings =
+		canManageMediaSettings ||
+		canManageUsers ||
+		canManageRoles;
 
 	useEffect(() => {
 		const savedValue =
@@ -91,136 +131,133 @@ export default function AdminSidebar({
 				/>
 
 				{canManagePosts && (
-					<section>
+					<div
+						className={
+							collapsed
+								? 'grid gap-1'
+								: 'ml-3 mt-2 grid gap-3'
+						}
+					>
+						<section>
+							{!collapsed && (
+								<h3 className="font-medium">
+									{t('admin.recipes')}
+								</h3>
+							)}
 
-						<div
-							className={
-								collapsed
-									? 'grid gap-1'
-									: 'ml-3 mt-2 grid gap-3'
-							}
-						>
-							<section>
-								{!collapsed && (
-									<h3 className="font-medium">
-										{t('admin.recipes')}
-									</h3>
-								)}
+							<div
+								className={
+									collapsed
+										? 'grid gap-1'
+										: 'ml-3 grid gap-1'
+								}
+							>
+								<SidebarLink
+									collapsed={collapsed}
+									icon={BookOpen}
+									label={t(
+										'admin.recipes.all',
+									)}
+									to="/admin/recipes"
+								/>
 
-								<div
-									className={
-										collapsed
-											? 'grid gap-1'
-											: 'ml-3 grid gap-1'
-									}
-								>
+								{canCreatePosts && (
 									<SidebarLink
 										collapsed={collapsed}
-										icon={BookOpen}
+										icon={FilePlus}
 										label={t(
-											'admin.recipes.all',
+											'admin.recipes.add',
 										)}
-										to="/admin/recipes"
+										to="/admin/recipes/new"
 									/>
-
-									{canCreatePosts && (
-										<SidebarLink
-											collapsed={collapsed}
-											icon={FilePlus}
-											label={t(
-												'admin.recipes.add',
-											)}
-											to="/admin/recipes/new"
-										/>
-									)}
-
-									{account.permissions.includes(
-										'posts.edit_all',
-									) && (
-										<>
-											<SidebarLink
-												collapsed={collapsed}
-												icon={FolderTree}
-												label={t(
-													'admin.recipes.categories',
-												)}
-												to="/admin/recipe/categories"
-											/>
-
-											<SidebarLink
-												collapsed={collapsed}
-												icon={Tags}
-												label={t(
-													'admin.recipes.tags',
-												)}
-												to="/admin/recipe/tags"
-											/>
-										</>
-									)}
-								</div>
-							</section>
-
-							<section>
-								{!collapsed && (
-									<h3 className="font-medium">
-										{t('admin.articles')}
-									</h3>
 								)}
 
-								<div
-									className={
-										collapsed
-											? 'grid gap-1'
-											: 'ml-3 grid gap-1'
-									}
-								>
-									<SidebarLink
-										collapsed={collapsed}
-										icon={Files}
-										label={t(
-											'admin.articles.all',
-										)}
-										to="/admin/articles"
-									/>
-
-									{canCreatePosts && (
+								{account.permissions.includes(
+									'posts.edit_all',
+								) && (
+									<>
 										<SidebarLink
 											collapsed={collapsed}
-											icon={FilePlus}
+											icon={FolderTree}
 											label={t(
-												'admin.articles.add',
+												'admin.recipes.categories',
 											)}
-											to="/admin/articles/new"
+											to="/admin/recipe/categories"
 										/>
-									)}
 
-									{account.permissions.includes(
-										'posts.edit_all',
-									) && (
-										<>
-											<SidebarLink
-												collapsed={collapsed}
-												icon={FolderTree}
-												label={t(
-													'admin.articles.categories',
-												)}
-												to="/admin/article/categories"
-											/>
+										<SidebarLink
+											collapsed={collapsed}
+											icon={Tags}
+											label={t(
+												'admin.recipes.tags',
+											)}
+											to="/admin/recipe/tags"
+										/>
+									</>
+								)}
+							</div>
+						</section>
 
-											<SidebarLink
-												collapsed={collapsed}
-												icon={Tags}
-												label={t(
-													'admin.articles.tags',
-												)}
-												to="/admin/article/tags"
-											/>
-										</>
+						<section>
+							{!collapsed && (
+								<h3 className="font-medium">
+									{t('admin.articles')}
+								</h3>
+							)}
+
+							<div
+								className={
+									collapsed
+										? 'grid gap-1'
+										: 'ml-3 grid gap-1'
+								}
+							>
+								<SidebarLink
+									collapsed={collapsed}
+									icon={Files}
+									label={t(
+										'admin.articles.all',
 									)}
-								</div>
-							</section>
-						</div>
-					</section>
+									to="/admin/articles"
+								/>
+
+								{canCreatePosts && (
+									<SidebarLink
+										collapsed={collapsed}
+										icon={FilePlus}
+										label={t(
+											'admin.articles.add',
+										)}
+										to="/admin/articles/new"
+									/>
+								)}
+
+								{account.permissions.includes(
+									'posts.edit_all',
+								) && (
+									<>
+										<SidebarLink
+											collapsed={collapsed}
+											icon={FolderTree}
+											label={t(
+												'admin.articles.categories',
+											)}
+											to="/admin/article/categories"
+										/>
+
+										<SidebarLink
+											collapsed={collapsed}
+											icon={Tags}
+											label={t(
+												'admin.articles.tags',
+											)}
+											to="/admin/article/tags"
+										/>
+									</>
+								)}
+							</div>
+						</section>
+					</div>
 				)}
 
 				{canManagePosts && (
@@ -232,56 +269,62 @@ export default function AdminSidebar({
 					/>
 				)}
 
-				{account.permissions.includes(
-					'users.manage',
-				) && (
-					<SidebarLink
-						collapsed={collapsed}
-						icon={Users}
-						label={t('admin.users')}
-						to="/admin/users"
-					/>
-				)}
-
-				{account.permissions.includes(
-					'roles.manage',
-				) && (
-					<SidebarLink
-						collapsed={collapsed}
-						icon={UserCog}
-						label={t('admin.roles')}
-						to="/admin/roles"
-					/>
-				)}
-
-				{account.permissions.includes(
-					'settings.manage',
-				) && (
-					<>
-						<SidebarLink
-							collapsed={collapsed}
-							icon={Settings}
-							label={t('admin.settings')}
-							to="/admin/settings"
-						/>
-
-						<SidebarLink
-							collapsed={collapsed}
-							icon={Image}
-							label={t(
-								'admin.mediaSettings',
-							)}
-							to="/admin/settings/media"
-						/>
-					</>
-				)}
-
-				<SidebarLink
+				<SidebarGroup
 					collapsed={collapsed}
-					icon={LockKeyhole}
-					label={t('admin.accountSecurity')}
-					to="/admin/security"
-				/>
+					label={t('admin.profile')}
+				>
+					<SidebarLink
+						collapsed={collapsed}
+						icon={CircleUserRound}
+						label={t('admin.profile')}
+						to="/admin/profile"
+					/>
+
+					<SidebarLink
+						collapsed={collapsed}
+						icon={LockKeyhole}
+						label={t(
+							'admin.accountSecurity',
+						)}
+						to="/admin/profile/security"
+					/>
+				</SidebarGroup>
+
+				{canOpenSettings && (
+					<SidebarGroup
+						collapsed={collapsed}
+						label={t('admin.settings')}
+					>
+						{canManageMediaSettings && (
+							<SidebarLink
+								collapsed={collapsed}
+								icon={Image}
+								label={t(
+									'admin.mediaSettings',
+								)}
+								to="/admin/settings/media"
+							/>
+						)}
+
+						{canManageUsers && (
+							<SidebarLink
+								collapsed={collapsed}
+								icon={Users}
+								label={t('admin.users')}
+								to="/admin/settings/users"
+							/>
+						)}
+
+						{canManageRoles && (
+							<SidebarLink
+								collapsed={collapsed}
+								icon={UserCog}
+								label={t('admin.roles')}
+								to="/admin/settings/roles"
+							/>
+						)}
+					</SidebarGroup>
+				)}
 
 				<button
 					aria-expanded={!collapsed}

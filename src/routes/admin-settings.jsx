@@ -1,39 +1,27 @@
 import { redirect } from 'react-router';
 
-import AdminPlatformSettingsPage from '../pages/AdminPlatformSettingsPage';
+import { principalContext } from '#framework/contexts';
 
-import {
-	applicationServicesContext,
-	principalContext,
-} from '#framework/contexts';
+export function loader({ context }) {
+	const { permissions } = context.get(
+		principalContext,
+	);
 
-export async function loader({ context }) {
-	const principal = context.get(principalContext);
-
-	if (
-		!principal.permissions.includes(
-			'settings.manage',
-		)
-	) {
-		throw redirect('/admin');
+	if (permissions.includes('settings.manage')) {
+		throw redirect('/admin/settings/media');
 	}
 
-	const { platformSettings } = context.get(
-		applicationServicesContext,
-	);
+	if (permissions.includes('users.manage')) {
+		throw redirect('/admin/settings/users');
+	}
 
-	return {
-		settings:
-			await platformSettings.getSettings(),
-	};
+	if (permissions.includes('roles.manage')) {
+		throw redirect('/admin/settings/roles');
+	}
+
+	throw redirect('/admin');
 }
 
-export default function AdminSettingsRoute({
-	loaderData,
-}) {
-	return (
-		<AdminPlatformSettingsPage
-			initialSettings={loaderData.settings}
-		/>
-	);
+export default function AdminSettingsRedirect() {
+	return null;
 }

@@ -12,6 +12,9 @@ import createDeleteAccountService from '#server/modules/account/deleteAccount/de
 import createGetCurrentAccountController from '#server/modules/account/getCurrent/getCurrentAccountController';
 import createGetCurrentAccountService from '#server/modules/account/getCurrent/getCurrentAccountService';
 
+import createProfileController from '#server/modules/account/profile/profileController';
+import createProfileRepository from '#server/modules/account/profile/profileRepository';
+
 import createCredentialsRepository from '#server/modules/auth/credentials/credentialsRepository';
 import createSessionRepository from '#server/modules/auth/shared/sessionRepository';
 import createTotpEncryption from '#server/modules/auth/totp/shared/createTotpEncryption';
@@ -21,9 +24,16 @@ import createAuthEventMiddleware from '#server/modules/auth/shared/events/authEv
 import createAuthEventRepository from '#server/modules/auth/shared/events/authEventRepository';
 import createAuthEventService from '#server/modules/auth/shared/events/authEventService';
 
-function createOutcomeAudit({ authEvent, successEvent, failureEvent }) {
+function createOutcomeAudit({
+	authEvent,
+	failureEvent,
+	successEvent,
+}) {
 	return authEvent({
-		eventType: ({ statusCode }) => (statusCode < 400 ? successEvent : failureEvent),
+		eventType: ({ statusCode }) =>
+			statusCode < 400
+				? successEvent
+				: failureEvent,
 
 		metadata: ({ res, statusCode }) => ({
 			statusCode,
@@ -33,44 +43,89 @@ function createOutcomeAudit({ authEvent, successEvent, failureEvent }) {
 	});
 }
 
-export default function createAccountModule(db, createRateLimitStore, providedAuthEventService, config) {
-	const credentialsRepository = createCredentialsRepository(db);
-	const sessionRepository = createSessionRepository(db);
+export default function createAccountModule(
+	db,
+	createRateLimitStore,
+	providedAuthEventService,
+	config,
+) {
+	const credentialsRepository =
+		createCredentialsRepository(db);
+
+	const sessionRepository =
+		createSessionRepository(db);
+
 	const withConnection = createWithConnection(db);
-	const { decryptTotpSecret } = config?.totpEncryptionKey
-		? createTotpEncryption(config.totpEncryptionKey)
-		: { decryptTotpSecret: defaultDecryptTotpSecret };
 
-	const deleteAccountRepository = createDeleteAccountRepository(db);
+	const { decryptTotpSecret } =
+		config?.totpEncryptionKey
+			? createTotpEncryption(
+					config.totpEncryptionKey,
+				)
+			: {
+					decryptTotpSecret:
+						defaultDecryptTotpSecret,
+				};
 
-	const authEventRepository = createAuthEventRepository(db);
+	const deleteAccountRepository =
+		createDeleteAccountRepository(db);
 
-	const authEventService = providedAuthEventService ?? createAuthEventService(authEventRepository);
+	const authEventRepository =
+		createAuthEventRepository(db);
 
-	const authEvent = createAuthEventMiddleware(authEventService);
+	const authEventService =
+		providedAuthEventService ??
+		createAuthEventService(authEventRepository);
 
-	const changePasswordService = createChangePasswordService({ credentialsRepository, sessionRepository, withConnection });
+	const authEvent =
+		createAuthEventMiddleware(authEventService);
 
-	const changePasswordController = createChangePasswordController(changePasswordService);
+	const changePasswordService =
+		createChangePasswordService({
+			credentialsRepository,
+			sessionRepository,
+			withConnection,
+		});
 
-	const deleteAccountService = createDeleteAccountService(deleteAccountRepository, decryptTotpSecret);
+	const changePasswordController =
+		createChangePasswordController(
+			changePasswordService,
+		);
 
-	const deleteAccountController = createDeleteAccountController(deleteAccountService, config?.appEnvironment ?? 'test');
+	const deleteAccountService =
+		createDeleteAccountService(
+			deleteAccountRepository,
+			decryptTotpSecret,
+		);
 
-	const getCurrentAccountService = createGetCurrentAccountService();
+	const deleteAccountController =
+		createDeleteAccountController(
+			deleteAccountService,
+			config?.appEnvironment ?? 'test',
+		);
 
-	const getCurrentAccountController = createGetCurrentAccountController(getCurrentAccountService);
+	const getCurrentAccountService =
+		createGetCurrentAccountService();
+
+	const getCurrentAccountController =
+		createGetCurrentAccountController(
+			getCurrentAccountService,
+		);
+
+	const profileController = createProfileController(
+		createProfileRepository(db),
+	);
 
 	const changePasswordAudit = createOutcomeAudit({
 		authEvent,
-		successEvent: 'password_changed',
 		failureEvent: 'password_change_failed',
+		successEvent: 'password_changed',
 	});
 
 	const deleteAccountAudit = createOutcomeAudit({
 		authEvent,
-		successEvent: 'account_deleted',
 		failureEvent: 'account_delete_failed',
+		successEvent: 'account_deleted',
 	});
 
 	return createAccountRoutes({
@@ -80,5 +135,6 @@ export default function createAccountModule(db, createRateLimitStore, providedAu
 		deleteAccountAudit,
 		deleteAccountController,
 		getCurrentAccountController,
+		profileController,
 	});
 }

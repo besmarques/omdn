@@ -1,3 +1,6 @@
+import createAdminAccessController from '#server/modules/admin/access/adminAccessController';
+import createAdminAccessRepository from '#server/modules/admin/access/adminAccessRepository';
+import createAdminAccessService from '#server/modules/admin/access/adminAccessService';
 import createAdminRoutes from '#server/modules/admin/adminRoutes';
 import createArticleController from '#server/modules/admin/articles/createArticleController';
 import createArticleRepository from '#server/modules/admin/articles/createArticleRepository';
@@ -11,8 +14,6 @@ import createPostLifecycleRepository from '#server/modules/admin/posts/postLifec
 import createRecipeController from '#server/modules/admin/recipes/createRecipeController';
 import createRecipeRepository from '#server/modules/admin/recipes/createRecipeRepository';
 import createRecipeService from '#server/modules/admin/recipes/createRecipeService';
-import createPlatformSettingsController from '#server/modules/admin/settings/platformSettingsController';
-import createPlatformSettingsRepository from '#server/modules/admin/settings/platformSettingsRepository';
 import createTestAdminAccessController from '#server/modules/admin/testAccess/testAdminAccessController';
 import createTestAdminAccessService from '#server/modules/admin/testAccess/testAdminAccessService';
 import createLocalMediaStorage from '#server/modules/media/localMediaStorage';
@@ -27,6 +28,13 @@ export default function createAdminModule(db, config) {
 	const testAdminAccessController =
 		createTestAdminAccessController(
 			testAdminAccessService,
+		);
+
+	const adminAccessController =
+		createAdminAccessController(
+			createAdminAccessService(
+				createAdminAccessRepository(db),
+			),
 		);
 
 	const recipeController = createRecipeController(
@@ -78,17 +86,12 @@ export default function createAdminModule(db, config) {
 		mediaStorage,
 	);
 
-	const platformSettingsController =
-		createPlatformSettingsController(
-			createPlatformSettingsRepository(db),
-		);
-
 	return createAdminRoutes({
+		adminAccessController,
 		articleController,
 		contentTypeController,
 		editPostController,
 		mediaController,
-		platformSettingsController,
 		postLifecycleController,
 		recipeController,
 		testAdminAccessController,
