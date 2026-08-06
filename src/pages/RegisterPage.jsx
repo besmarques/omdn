@@ -95,7 +95,7 @@ export default function RegisterPage() {
 			{message && <p>{message}</p>}
 
 			<p>
-				<Link to="/login">Go to login</Link>
+				<Link to="/omdn-admin">Go to login</Link>
 			</p>
 		</main>
 	);

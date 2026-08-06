@@ -22,7 +22,7 @@ describe('private route layout', () => {
 			loader({ context: createContext({ authenticated: false }) });
 		} catch (response) {
 			expect(response.status).toBe(302);
-			expect(response.headers.get('location')).toBe('/login');
+			expect(response.headers.get('location')).toBe('/omdn-admin');
 		}
 	});
 

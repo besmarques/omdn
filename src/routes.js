@@ -20,8 +20,8 @@ export default [
 		route('*', 'routes/not-found.jsx'),
 	]),
 	layout('routes/auth-layout.jsx', [
-		route('login', 'routes/login.jsx'),
-		route('register', 'routes/register.jsx'),
+		route('omdn-admin', 'routes/login.jsx'),
+		route('omdn-register', 'routes/register.jsx'),
 		route('verify-email', 'routes/verify-email.jsx'),
 	]),
 	layout('routes/private-layout.jsx', [

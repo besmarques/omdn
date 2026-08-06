@@ -18,23 +18,23 @@ function renderHeader() {
 }
 
 describe('site header', () => {
-	it('shows public navigation to guests', () => {
+	it('shows the public content navigation', () => {
 		const html = renderHeader();
 
 		expect(html).toContain('Home');
 		expect(html).toContain('href="/recipes"');
 		expect(html).toContain('Receitas');
-		expect(html).toContain('Login');
-		expect(html).toContain('Register');
-		expect(html).not.toContain('Logout');
+		expect(html).toContain('href="/articles"');
+		expect(html).toContain('Artigos');
 	});
 
-	it('keeps private account controls out of the public website header', () => {
+	it('keeps authentication and account controls out of the public header', () => {
 		const html = renderHeader();
 
-		expect(html).toContain('href="/recipes"');
-		expect(html).toContain('Login');
-		expect(html).toContain('Register');
+		expect(html).not.toContain('Login');
+		expect(html).not.toContain('Register');
+		expect(html).not.toContain('/omdn-admin');
+		expect(html).not.toContain('/omdn-register');
 		expect(html).not.toContain('Account security');
 		expect(html).not.toContain('Logout');
 	});

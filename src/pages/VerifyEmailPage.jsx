@@ -34,7 +34,7 @@ export default function VerifyEmailPage() {
 			<h1>Email verification</h1>
 			<p>{message}</p>
 			<p>
-				<Link to="/login">Go to login</Link>
+				<Link to="/omdn-admin">Go to login</Link>
 			</p>
 		</main>
 	);

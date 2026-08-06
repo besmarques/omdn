@@ -49,7 +49,7 @@ export default function AdminBar({ account }) {
 				unauthenticatedAccount,
 			);
 
-			navigate('/login', { replace: true });
+			navigate('/omdn-admin', { replace: true });
 		} catch (error) {
 			setMessage(
 				error.message ||

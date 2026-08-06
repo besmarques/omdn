@@ -1,7 +1,5 @@
 import { Outlet, redirect } from 'react-router';
 
-import SiteHeader from '../components/SiteHeader';
-
 import { principalContext } from '#framework/contexts';
 
 export function headers() {
@@ -21,10 +19,5 @@ export function loader({ context }) {
 }
 
 export default function AuthLayout() {
-	return (
-		<>
-			<SiteHeader />
-			<Outlet />
-		</>
-	);
+	return <Outlet />;
 }

@@ -15,7 +15,7 @@ export function loader({ context }) {
 	const principal = context.get(principalContext);
 
 	if (!principal.authenticated) {
-		throw redirect('/login');
+		throw redirect('/omdn-admin');
 	}
 
 	return { principal };

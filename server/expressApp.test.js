@@ -69,7 +69,7 @@ describe('Express application construction', () => {
 		expect(response.status).toBe(200);
 		expect(response.headers['cache-control']).toBeUndefined();
 		expect(response.headers['x-content-type-options']).toBe('nosniff');
-		expect(sessionMiddleware).not.toHaveBeenCalled();
+                expect(sessionMiddleware).not.toHaveBeenCalled();
 	});
 
 	it('preserves correlation IDs when an API route fails', async () => {
@@ -99,7 +99,7 @@ describe('Express application construction', () => {
 		expect(response.text).not.toContain('database details');
 	});
 
-	it('scopes JSON parsing and sessions to API requests', async () => {
+	it('keeps JSON parsing scoped to API while resolving frontend sessions', async () => {
 		const sessionMiddleware = vi.fn((_req, _res, next) => next());
 		const services = {
 			authenticated: (_req, _res, next) => next(),
@@ -118,7 +118,7 @@ describe('Express application construction', () => {
 
 		expect(response.status).toBe(200);
 		expect(response.text).toBe('frontend');
-		expect(sessionMiddleware).not.toHaveBeenCalled();
+		expect(sessionMiddleware).toHaveBeenCalledTimes(1);
 	});
 
 	it('delegates every page request to the frontend handler', async () => {
@@ -144,7 +144,7 @@ describe('Express application construction', () => {
 		expect(frontend.requestHandler).toHaveBeenCalledTimes(2);
 	});
 
-	it('resolves sessions only for private and authentication document/data requests', async () => {
+	it('resolves sessions for every frontend document and data request', async () => {
 		const sessionMiddleware = vi.fn((req, _res, next) => {
 			req.session = { userId: 1 };
 			next();
@@ -172,16 +172,16 @@ describe('Express application construction', () => {
 		await request(app).get('/account/security');
 		await request(app).get('/account/security.data');
 		await request(app).get('/account/profile');
-		await request(app).get('/login');
-		await request(app).get('/login.data');
-		await request(app).get('/register');
-		await request(app).get('/register.data');
+		await request(app).get('/omdn-admin');
+		await request(app).get('/omdn-admin.data');
+		await request(app).get('/omdn-register');
+		await request(app).get('/omdn-register.data');
 		await request(app).get('/verify-email');
 		await request(app).get('/verify-email.data');
 		await request(app).get('/login/help');
 		await request(app).get('/administrator');
 
-		expect(sessionMiddleware).toHaveBeenCalledTimes(12);
-		expect(resolvePrincipal).toHaveBeenCalledTimes(12);
+		expect(sessionMiddleware).toHaveBeenCalledTimes(16);
+		expect(resolvePrincipal).toHaveBeenCalledTimes(16);
 	});
 });
