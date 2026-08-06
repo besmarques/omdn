@@ -1,5 +1,9 @@
 export default function resolvePrincipal(db) {
-	return async function resolvePrincipalMiddleware(req, _res, next) {
+	return async function resolvePrincipalMiddleware(
+		req,
+		_res,
+		next,
+	) {
 		const userId = req.session?.userId;
 
 		if (!userId) {
@@ -10,26 +14,36 @@ export default function resolvePrincipal(db) {
 			const [users] = await db.execute(
 				`
 					SELECT
-						id,
-						email,
-						display_name,
-						status,
-						email_verified_at,
-						last_login_at,
-						created_at
+						users.id,
+						users.email,
+						users.display_name,
+						users.status,
+						users.email_verified_at,
+						users.last_login_at,
+						users.created_at,
+						(
+							SELECT backoffice_locale
+							FROM platform_settings
+							WHERE id = 1
+						) AS backoffice_locale
 					FROM users
-					WHERE id = ?
-						AND status = 'active'
+					WHERE users.id = ?
+						AND users.status = 'active'
 					LIMIT 1
 				`,
 				[userId],
 			);
 
-			const user = users[0];
+			const record = users[0];
 
-			if (!user) {
+			if (!record) {
 				return req.session.destroy(next);
 			}
+
+			const {
+				backoffice_locale: backofficeLocale,
+				...user
+			} = record;
 
 			const [roles] = await db.execute(
 				`
@@ -47,18 +61,24 @@ export default function resolvePrincipal(db) {
 					SELECT DISTINCT permissions.code
 					FROM user_roles
 					INNER JOIN role_permissions
-						ON role_permissions.role_id = user_roles.role_id
+						ON role_permissions.role_id =
+							user_roles.role_id
 					INNER JOIN permissions
-						ON permissions.id = role_permissions.permission_id
+						ON permissions.id =
+							role_permissions.permission_id
 					WHERE user_roles.user_id = ?
 				`,
 				[userId],
 			);
 
 			req.auth = {
-				user,
+				backofficeLocale:
+					backofficeLocale ?? 'en',
+				permissions: permissions.map(
+					(permission) => permission.code,
+				),
 				roles: roles.map((role) => role.slug),
-				permissions: permissions.map((permission) => permission.code),
+				user,
 			};
 
 			return next();

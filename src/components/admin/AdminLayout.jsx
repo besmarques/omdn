@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Outlet } from 'react-router';
 
+import { BackofficeI18nProvider } from '../../i18n/BackofficeI18n';
 import AdminBar from './AdminBar';
 import AdminSidebar from './AdminSidebar';
 
@@ -24,28 +25,34 @@ export default function AdminLayout({ account }) {
 	]);
 
 	return (
-		<div className="min-h-screen bg-muted/30">
-			<AdminBar account={account} />
+		<BackofficeI18nProvider
+			locale={account.backofficeLocale}
+		>
+			<div className="min-h-screen bg-muted/30">
+				<AdminBar account={account} />
 
-			<div
-				className={`grid min-h-[calc(100vh-2.5rem)] transition-[grid-template-columns] duration-200 ${
-					sidebarCollapsed
-						? 'md:grid-cols-[4.5rem_minmax(0,1fr)]'
-						: 'md:grid-cols-[13rem_minmax(0,1fr)]'
-				}`}
-			>
-				<AdminSidebar
-					account={account}
-					canCreatePosts={canCreatePosts}
-					canManagePosts={canManagePosts}
-					collapsed={sidebarCollapsed}
-					onCollapsedChange={setSidebarCollapsed}
-				/>
+				<div
+					className={`grid min-h-[calc(100vh-2.5rem)] transition-[grid-template-columns] duration-200 ${
+						sidebarCollapsed
+							? 'md:grid-cols-[4.5rem_minmax(0,1fr)]'
+							: 'md:grid-cols-[13rem_minmax(0,1fr)]'
+					}`}
+				>
+					<AdminSidebar
+						account={account}
+						canCreatePosts={canCreatePosts}
+						canManagePosts={canManagePosts}
+						collapsed={sidebarCollapsed}
+						onCollapsedChange={
+							setSidebarCollapsed
+						}
+					/>
 
-				<div className="min-w-0">
-					<Outlet />
+					<div className="min-w-0">
+						<Outlet />
+					</div>
 				</div>
 			</div>
-		</div>
+		</BackofficeI18nProvider>
 	);
 }

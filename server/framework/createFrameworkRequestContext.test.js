@@ -11,6 +11,7 @@ describe('Framework request context', () => {
 		const first = getLoadContext({
 			correlationId: 'first-request',
 			auth: {
+                                backofficeLocale: 'pt',
 				user: { id: 1, email: 'first@example.com' },
 				roles: ['admin'],
 				permissions: ['users.manage'],
@@ -24,6 +25,7 @@ describe('Framework request context', () => {
 		expect(first.get(requestIdContext)).toBe('first-request');
 		expect(first.get(principalContext)).toEqual({
 			authenticated: true,
+                        backofficeLocale: 'pt',
 			user: { id: 1, email: 'first@example.com' },
 			roles: ['admin'],
 			permissions: ['users.manage'],
@@ -31,6 +33,7 @@ describe('Framework request context', () => {
 		expect(second.get(requestIdContext)).toBe('second-request');
 		expect(second.get(principalContext)).toEqual({
 			authenticated: false,
+                        backofficeLocale: 'en',
 			permissions: [],
 			roles: [],
 			user: null,
