@@ -2,7 +2,10 @@ import express from 'express';
 
 import createFrontendHandlers from '#server/frontend/createFrontendHandlers';
 import createFrameworkRequestContext from '#server/framework/createFrameworkRequestContext';
-import { apiErrorHandler, requestContext } from '#server/middleware/apiErrorMiddleware';
+import {
+	apiErrorHandler,
+	requestContext,
+} from '#server/middleware/apiErrorMiddleware';
 import { requireCsrfProtection } from '#server/middleware/csrfMiddleware';
 import createSecurityHeaders from '#server/middleware/securityHeaders';
 
@@ -16,13 +19,29 @@ import createPublicMediaController from '#server/modules/media/publicMediaContro
 
 import createApiRoutes from '#server/routes/apiRoutes';
 
-export default function createApp(db, config, services, { frontend: providedFrontend } = {}) {
+export default function createApp(
+	db,
+	config,
+	services,
+	{ frontend: providedFrontend } = {},
+) {
 	const app = express();
-	const { authenticated, authEventService, createRateLimitStore, mail, resolvePrincipal, session } = services;
+
+	const {
+		authenticated,
+		authEventService,
+		createRateLimitStore,
+		mail,
+		resolvePrincipal,
+		session,
+	} = services;
+
 	const frontend =
 		providedFrontend ??
 		createFrontendHandlers(config, {
-			getLoadContext: createFrameworkRequestContext({ services: services.framework }),
+			getLoadContext: createFrameworkRequestContext({
+				services: services.framework,
+			}),
 		});
 
 	if (config.appEnvironment === 'production') {
@@ -30,7 +49,13 @@ export default function createApp(db, config, services, { frontend: providedFron
 	}
 
 	app.use(requestContext);
-	app.use(createSecurityHeaders({ production: config.appEnvironment === 'production' }));
+
+	app.use(
+		createSecurityHeaders({
+			production:
+				config.appEnvironment === 'production',
+		}),
+	);
 
 	if (frontend.assets) {
 		app.use('/assets', frontend.assets);
@@ -41,21 +66,56 @@ export default function createApp(db, config, services, { frontend: providedFron
 	}
 
 	app.locals.applicationServices = services;
+
 	app.get(
 		'/media/:uuid/:variant',
-		createPublicMediaController(createMediaRepository(db), createLocalMediaStorage(config.mediaStoragePath ?? 'storage/media')),
+		createPublicMediaController(
+			createMediaRepository(db),
+			createLocalMediaStorage(
+				config.mediaStoragePath ?? 'storage/media',
+			),
+		),
 	);
+
 	app.use('/api', express.json());
 	app.use('/api', session.middleware);
 	app.use('/api', requireCsrfProtection);
 
-	app.use('/api/auth', createAuthModule(db, createRateLimitStore, authEventService, config, mail));
+	app.use(
+		'/api/auth',
+		createAuthModule(
+			db,
+			createRateLimitStore,
+			authEventService,
+			config,
+			mail,
+		),
+	);
 
-	app.use('/api/admin', authenticated, createAdminModule(db, config));
+	app.use(
+		'/api/admin',
+		authenticated,
+		createAdminModule(db, config),
+	);
 
-	app.use('/api/account', authenticated, createAccountModule(db, createRateLimitStore, authEventService, config));
+	app.use(
+		'/api/account',
+		authenticated,
+		createAccountModule(
+			db,
+			createRateLimitStore,
+			authEventService,
+			config,
+		),
+	);
 
-	app.use('/api', createContentModule({ publicArticles: services.publicArticles, publicRecipes: services.publicRecipes }));
+	app.use(
+		'/api',
+		createContentModule({
+			publicArticles: services.publicArticles,
+			publicRecipes: services.publicRecipes,
+		}),
+	);
 
 	// Generic API routes and API 404 handling
 	// must stay last.
@@ -65,13 +125,23 @@ export default function createApp(db, config, services, { frontend: providedFron
 		app.use(
 			/^\/(?:admin(?:$|\/.*|\.data$)|account\/security(?:$|\.data$))/u,
 			(_req, res, next) => {
-				res.set('Cache-Control', 'private, no-store');
+				res.set(
+					'Cache-Control',
+					'private, no-store',
+				);
+
 				return next();
 			},
-			session.middleware,
-			resolvePrincipal,
 		);
-		app.use(/^\/(?:login|register|verify-email)(?:$|\.data$)/u, session.middleware, resolvePrincipal);
+
+		/*
+		 * Requests reaching this point belong to the React frontend.
+		 * Assets, public files, media and API requests were handled
+		 * above. Resolve the principal for public pages too so an
+		 * existing login session survives a browser or tab restart.
+		 */
+		app.use(session.middleware, resolvePrincipal);
+
 		app.all('/{*splat}', frontend.requestHandler);
 	}
 

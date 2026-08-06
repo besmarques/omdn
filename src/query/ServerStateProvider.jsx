@@ -14,7 +14,7 @@ function AuthenticationCacheController({ children, queryClient }) {
 			subscribeToAuthenticationLoss(() => {
 				queryClient.removeQueries({ predicate: (query) => query.meta?.private === true });
 				queryClient.setQueryData(currentAccountQueryKey, unauthenticatedAccount);
-				navigate('/login', { replace: true });
+				navigate('/omdn-admin', { replace: true });
 			}),
 		[navigate, queryClient],
 	);

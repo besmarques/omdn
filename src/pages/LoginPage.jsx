@@ -167,7 +167,7 @@ export default function LoginPage() {
 			{message && <p>{message}</p>}
 
 			<p>
-				<Link to="/register">Create an account</Link>
+				<Link to="/omdn-register">Create an account</Link>
 			</p>
 		</main>
 	);
