@@ -4,6 +4,7 @@ import PostEditor from '../content/posts/PostEditor';
 import PostEditorSidebarFields from '../content/posts/PostEditorSidebarFields';
 import PostMainFields from '../content/posts/PostMainFields';
 import PostMediaFields from '../content/posts/PostMediaFields';
+import { NewPostLanguageField } from '../content/posts/PostLanguageFields';
 import PostTypeEditorFields from '../content/posts/PostTypeEditorFields';
 import { emptyPostMedia } from '../content/posts/postMedia';
 import { useCreateRecipeMutation } from '../content/recipes/queries/recipeQueries';
@@ -11,6 +12,7 @@ import SeoEditor from '../content/seo/SeoEditor';
 import useAsyncAction from '../hooks/useAsyncAction';
 import useHydrated from '../hooks/useHydrated';
 import { useAdminContentType } from '../query/adminContentTypeQuery';
+import { localizedContentTypePath } from '#shared/contentLanguages.js';
 
 function parseIngredients(value) {
 	return value
@@ -54,6 +56,7 @@ function plainTextFromHtml(value) {
 
 export default function AdminRecipeCreatePage({
 	canPublish,
+	languageConfig,
 }) {
 	const createRecipeMutation = useCreateRecipeMutation();
 	const { data: contentTypeData } =
@@ -80,6 +83,7 @@ export default function AdminRecipeCreatePage({
 	const [instructions, setInstructions] = useState('');
 	const [media, setMedia] = useState(emptyPostMedia);
 	const [formVersion, setFormVersion] = useState(0);
+	const [locale, setLocale] = useState(languageConfig.defaultLocale);
 
 	const ready = useHydrated();
 
@@ -121,6 +125,7 @@ export default function AdminRecipeCreatePage({
 					form.get('instructions'),
 				),
 				isPillar: form.get('isPillar') === 'on',
+				locale,
 				media,
 				prepMinutes: Number(
 					form.get('prepMinutes'),
@@ -168,7 +173,11 @@ export default function AdminRecipeCreatePage({
 
 		if (result.body.data.publication === 'publish') {
 			globalThis.location.assign(
-				`/recipes/${result.body.data.slug}`,
+				localizedContentTypePath(
+					{ ...languageConfig, locale: result.body.data.locale },
+					'recipe',
+					result.body.data.slug,
+				),
 			);
 			return;
 		}
@@ -192,6 +201,7 @@ export default function AdminRecipeCreatePage({
 		setInstructions('');
 		setMedia(emptyPostMedia);
 		setFormVersion((version) => version + 1);
+		setLocale(languageConfig.defaultLocale);
 	}
 
 	return (
@@ -205,6 +215,12 @@ export default function AdminRecipeCreatePage({
 			title="Add recipe"
 			sidebar={
 				<>
+					<NewPostLanguageField
+						languageConfig={languageConfig}
+						locale={locale}
+						onLocaleChange={(event) => setLocale(event.target.value)}
+					/>
+
 					<PostEditorSidebarFields
 						canPublish={canPublish}
 						categories={
@@ -264,9 +280,11 @@ export default function AdminRecipeCreatePage({
 				content={`${ingredients}\n${instructions}`}
 				description={description}
 				excerpt={excerpt}
-				path={`/recipes/${
-					slug || 'generated-slug'
-				}`}
+				path={localizedContentTypePath(
+					{ ...languageConfig, locale },
+					'recipe',
+					slug || 'generated-slug',
+				)}
 				title={title}
 				type="recipe"
 			/>

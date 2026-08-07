@@ -6,6 +6,7 @@ import requirePermission from '#server/modules/auth/shared/middleware/requirePer
 export default function createAdminRoutes({
 	adminAccessController,
 	articleController,
+	contentLanguageController,
 	contentTypeController,
 	editPostController,
 	mediaController,
@@ -63,6 +64,18 @@ export default function createAdminRoutes({
 		'/roles/:id',
 		requirePermission('roles.manage'),
 		adminAccessController.updateRole,
+	);
+
+	router.get(
+		'/languages',
+		requirePermission('settings.manage'),
+		contentLanguageController.get,
+	);
+
+	router.put(
+		'/languages',
+		requirePermission('settings.manage'),
+		contentLanguageController.update,
 	);
 
 	router.post(
@@ -144,6 +157,12 @@ export default function createAdminRoutes({
 	router.put(
 		'/content-types/:contentType/posts/:id',
 		editPostController.update,
+	);
+
+	router.post(
+		'/content-types/:contentType/posts/:id/translations',
+		requirePermission('posts.create'),
+		editPostController.createTranslation,
 	);
 
 	router.post(

@@ -9,20 +9,27 @@ import { applicationServicesContext } from '#framework/contexts';
 import RecipesRoute, { headers, loader, meta } from './recipes';
 import createQueryClient from '../query/createQueryClient';
 
+const language = {
+	defaultLocale: 'pt',
+	languages: [{ active: true, label: 'Portuguese', locale: 'pt', nativeName: 'Português' }],
+	locale: 'pt',
+	prefixed: false,
+};
+
 function createContext(listArchivePage) {
 	const context = new RouterContextProvider();
-
 	context.set(applicationServicesContext, {
+		contentLanguages: { resolvePublicLocale: vi.fn().mockResolvedValue(language) },
 		publicBaseUrl: 'https://example.com',
 		publicRecipes: { listArchivePage },
 	});
-
 	return context;
 }
 
 function archive(overrides = {}) {
 	return {
 		items: [],
+		language,
 		page: 1,
 		pageSize: 12,
 		totalItems: 0,
@@ -36,10 +43,11 @@ describe('public recipe archive route', () => {
 		const listArchivePage = vi.fn().mockResolvedValue(archive({ page: 2, totalItems: 30, totalPages: 3 }));
 		const loaderData = await loader({
 			context: createContext(listArchivePage),
+			params: {},
 			request: new Request('https://example.com/recipes?page=2'),
 		});
 
-		expect(listArchivePage).toHaveBeenCalledWith(2);
+		expect(listArchivePage).toHaveBeenCalledWith(2, { locale: 'pt' });
 		expect(loaderData).toMatchObject({
 			canonicalUrl: 'https://example.com/recipes?page=2',
 			nextUrl: 'https://example.com/recipes?page=3',
@@ -58,14 +66,16 @@ describe('public recipe archive route', () => {
 
 	it('normalizes page one and rejects invalid or missing pages', async () => {
 		const context = createContext(vi.fn().mockResolvedValue(archive()));
-		const pageOne = loader({ context, request: new Request('https://example.com/recipes?page=1') });
-		const malformed = loader({ context, request: new Request('https://example.com/recipes?page=abc') });
+		const pageOne = loader({ context, params: {}, request: new Request('https://example.com/recipes?page=1') });
+		const malformed = loader({ context, params: {}, request: new Request('https://example.com/recipes?page=abc') });
 		const unsafeInteger = loader({
 			context,
+			params: {},
 			request: new Request('https://example.com/recipes?page=999999999999999999999999999999999999'),
 		});
 		const missing = loader({
 			context: createContext(vi.fn().mockResolvedValue(null)),
+			params: {},
 			request: new Request('https://example.com/recipes?page=20'),
 		});
 

@@ -3,35 +3,42 @@ import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient }
 import { createRecipe } from '../../../api/adminRecipeApi';
 import { getRecipe, getRecipeArchivePage } from '../../../api/recipeApi';
 
+function languageKey(language) {
+	return {
+		defaultLocale: language?.defaultLocale ?? null,
+		locale: language?.locale ?? null,
+	};
+}
+
 export const recipeQueryKeys = Object.freeze({
 	all: Object.freeze(['recipes']),
-	archive: (page) => ['recipes', 'archive', { page }],
-	detail: (slug) => ['recipes', 'detail', slug],
+	archive: (language, page) => ['recipes', 'archive', { ...languageKey(language), page }],
+	detail: (language, slug) => ['recipes', 'detail', languageKey(language), slug],
 });
 
-export function recipeArchiveQueryOptions(page) {
+export function recipeArchiveQueryOptions(language, page) {
 	return queryOptions({
 		placeholderData: keepPreviousData,
-		queryKey: recipeQueryKeys.archive(page),
-		queryFn: () => getRecipeArchivePage(page),
+		queryKey: recipeQueryKeys.archive(language, page),
+		queryFn: () => getRecipeArchivePage(page, language),
 		staleTime: 60_000,
 	});
 }
 
-export function recipeDetailQueryOptions(slug) {
+export function recipeDetailQueryOptions(language, slug) {
 	return queryOptions({
-		queryKey: recipeQueryKeys.detail(slug),
-		queryFn: () => getRecipe(slug),
+		queryKey: recipeQueryKeys.detail(language, slug),
+		queryFn: () => getRecipe(slug, language),
 		staleTime: 60_000,
 	});
 }
 
-export function useRecipeArchive(page, initialData) {
-	return useQuery({ ...recipeArchiveQueryOptions(page), initialData });
+export function useRecipeArchive(language, page, initialData) {
+	return useQuery({ ...recipeArchiveQueryOptions(language, page), initialData });
 }
 
-export function useRecipe(slug, initialData) {
-	return useQuery({ ...recipeDetailQueryOptions(slug), initialData });
+export function useRecipe(language, slug, initialData) {
+	return useQuery({ ...recipeDetailQueryOptions(language, slug), initialData });
 }
 
 export function createRecipeMutationOptions(queryClient) {
@@ -46,6 +53,5 @@ export function createRecipeMutationOptions(queryClient) {
 
 export function useCreateRecipeMutation() {
 	const queryClient = useQueryClient();
-
 	return useMutation(createRecipeMutationOptions(queryClient));
 }

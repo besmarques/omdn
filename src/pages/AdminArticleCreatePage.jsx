@@ -5,12 +5,14 @@ import PostEditor from '../content/posts/PostEditor';
 import PostEditorSidebarFields from '../content/posts/PostEditorSidebarFields';
 import PostMainFields from '../content/posts/PostMainFields';
 import PostMediaFields from '../content/posts/PostMediaFields';
+import { NewPostLanguageField } from '../content/posts/PostLanguageFields';
 import PostTypeEditorFields from '../content/posts/PostTypeEditorFields';
 import { emptyPostMedia } from '../content/posts/postMedia';
 import SeoEditor from '../content/seo/SeoEditor';
 import useAsyncAction from '../hooks/useAsyncAction';
 import useHydrated from '../hooks/useHydrated';
 import { useAdminContentType } from '../query/adminContentTypeQuery';
+import { localizedContentTypePath } from '#shared/contentLanguages.js';
 
 function textFromHtml(value) {
 	const element = document.createElement('div');
@@ -24,6 +26,7 @@ function textFromHtml(value) {
 
 export default function AdminArticleCreatePage({
 	canPublish,
+	languageConfig,
 }) {
 	const mutation = useCreateArticleMutation();
 	const { data: contentTypeData } =
@@ -47,6 +50,7 @@ export default function AdminArticleCreatePage({
 		useState('');
 	const [excerpt, setExcerpt] = useState('');
 	const [media, setMedia] = useState(emptyPostMedia);
+	const [locale, setLocale] = useState(languageConfig.defaultLocale);
 
 	const ready = useHydrated();
 
@@ -69,6 +73,7 @@ export default function AdminArticleCreatePage({
 				descriptionHtml,
 				excerpt,
 				isPillar: form.get('isPillar') === 'on',
+				locale,
 				media,
 				publication: canPublish
 					? publication
@@ -107,7 +112,11 @@ export default function AdminArticleCreatePage({
 
 		if (result.body.data.publication === 'publish') {
 			globalThis.location.assign(
-				`/articles/${result.body.data.slug}`,
+				localizedContentTypePath(
+					{ ...languageConfig, locale: result.body.data.locale },
+					'article',
+					result.body.data.slug,
+				),
 			);
 			return;
 		}
@@ -128,6 +137,7 @@ export default function AdminArticleCreatePage({
 		setDescriptionHtml('');
 		setExcerpt('');
 		setMedia(emptyPostMedia);
+		setLocale(languageConfig.defaultLocale);
 	}
 
 	return (
@@ -141,6 +151,12 @@ export default function AdminArticleCreatePage({
 			title="Add article"
 			sidebar={
 				<>
+					<NewPostLanguageField
+						languageConfig={languageConfig}
+						locale={locale}
+						onLocaleChange={(event) => setLocale(event.target.value)}
+					/>
+
 					<PostEditorSidebarFields
 						canPublish={canPublish}
 						categories={
@@ -195,9 +211,11 @@ export default function AdminArticleCreatePage({
 				content={description}
 				description={description}
 				excerpt={excerpt}
-				path={`/articles/${
-					slug || 'generated-slug'
-				}`}
+				path={localizedContentTypePath(
+					{ ...languageConfig, locale },
+					'article',
+					slug || 'generated-slug',
+				)}
 				title={title}
 				type="article"
 			/>

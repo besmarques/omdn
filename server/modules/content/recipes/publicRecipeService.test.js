@@ -18,6 +18,8 @@ const source = {
 function createRow(overrides = {}) {
 	return {
 		content_type: 'recipe',
+		locale: 'pt',
+		translation_group_id: 5,
 		id: 42,
 		published_at: new Date('2026-08-05T00:00:00.000Z'),
 		author_id: 7,
@@ -38,6 +40,7 @@ function createRow(overrides = {}) {
 		source_schema_version: 1,
 		render_version: 1,
 		requested_slug_kind: 'canonical',
+		translations: [{ id: 42, locale: 'pt', slug: 'published-recipe' }],
 		...overrides,
 	};
 }
@@ -53,13 +56,15 @@ describe('public recipe service', () => {
 		await expect(service.getBySlug('old-published-recipe')).resolves.toMatchObject({
 			canonicalSlug: 'published-recipe',
 			redirect: true,
+			translations: [{ locale: 'pt', slug: 'published-recipe' }],
 			recipe: {
 				contentType: 'recipe',
+				locale: 'pt',
 				source,
 				title: 'Published recipe',
 			},
 		});
-		expect(repository.findBySlug).toHaveBeenCalledWith('old-published-recipe');
+		expect(repository.findBySlug).toHaveBeenCalledWith('old-published-recipe', 'pt');
 	});
 
 	it('sanitizes stored rich descriptions again at the public read boundary', async () => {
@@ -110,7 +115,7 @@ describe('public recipe service', () => {
 				publishedAt: '2026-08-05T00:00:00.000Z',
 			},
 		});
-		expect(repository.list).toHaveBeenCalledWith({ cursor: null, limit: 2 });
+		expect(repository.list).toHaveBeenCalledWith({ cursor: null, limit: 2, locale: 'pt' });
 	});
 
 	it('normalizes and validates an incoming cursor', async () => {
@@ -128,6 +133,7 @@ describe('public recipe service', () => {
 				publishedAt: new Date('2026-08-05T00:00:00.000Z'),
 			},
 			limit: 11,
+			locale: 'pt',
 		});
 		await expect(service.list({ limit: 51 })).rejects.toThrow('Recipe page size');
 		await expect(service.list({ cursor: { id: 0, publishedAt: 'invalid' } })).rejects.toThrow('Invalid recipe cursor');
@@ -144,12 +150,14 @@ describe('public recipe service', () => {
 
 		await expect(service.listArchivePage(2)).resolves.toMatchObject({
 			items: [{ id: 30, slug: 'page-two-recipe' }],
+			locale: 'pt',
 			page: 2,
 			pageSize: 12,
 			totalItems: 13,
 			totalPages: 2,
 		});
-		expect(repository.listPage).toHaveBeenCalledWith({ limit: 12, offset: 12 });
+		expect(repository.count).toHaveBeenCalledWith('pt');
+		expect(repository.listPage).toHaveBeenCalledWith({ limit: 12, locale: 'pt', offset: 12 });
 		await expect(service.listArchivePage(3)).resolves.toBeNull();
 		expect(repository.listPage).toHaveBeenCalledTimes(1);
 		await expect(service.listArchivePage(0)).rejects.toThrow('Invalid recipe archive page');
@@ -165,10 +173,26 @@ describe('public recipe service', () => {
 
 		await expect(createPublicRecipeService(repository).listArchivePage()).resolves.toEqual({
 			items: [],
+			locale: 'pt',
 			page: 1,
 			pageSize: 12,
 			totalItems: 0,
 			totalPages: 1,
 		});
+	});
+
+	it('uses the configured active locale', async () => {
+		const repository = {
+			findBySlug: vi.fn().mockResolvedValue(createRow({ locale: 'en' })),
+			list: vi.fn(),
+		};
+		const languages = {
+			resolvePublicLocale: vi.fn().mockResolvedValue({ locale: 'en' }),
+		};
+		const service = createPublicRecipeService(repository, { languages });
+
+		await service.getBySlug('published-recipe', { locale: 'en' });
+		expect(languages.resolvePublicLocale).toHaveBeenCalledWith('en');
+		expect(repository.findBySlug).toHaveBeenCalledWith('published-recipe', 'en');
 	});
 });

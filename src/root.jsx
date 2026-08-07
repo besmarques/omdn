@@ -4,6 +4,20 @@ import NotificationProvider from './notifications/NotificationProvider';
 import ServerStateProvider from './query/ServerStateProvider';
 
 import './index.css';
+import { firstPathSegment } from '#shared/contentLanguages.js';
+import { applicationServicesContext, principalContext } from '#framework/contexts';
+
+export async function loader({ context, request }) {
+	const principal = context.get(principalContext);
+	const pathname = new URL(request.url).pathname;
+	const privateDocument = /^(?:\/admin(?:\/|$)|\/account(?:\/|$)|\/omdn-admin$|\/omdn-register$|\/verify-email$)/u.test(pathname);
+	if (privateDocument) return { documentLocale: principal.backofficeLocale ?? 'en' };
+	const { contentLanguages } = context.get(applicationServicesContext);
+	const config = await contentLanguages.getPublicConfig();
+	const segment = firstPathSegment(pathname);
+	const matched = config.languages.find((language) => language.locale === segment);
+	return { documentLocale: matched?.locale ?? config.defaultLocale };
+}
 
 export function links() {
 	return [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }];
@@ -13,9 +27,9 @@ export function meta() {
 	return [{ title: 'omdn' }];
 }
 
-export default function Root() {
+export default function Root({ loaderData }) {
 	return (
-		<html lang="en">
+		<html lang={loaderData?.documentLocale ?? 'en'}>
 			<head>
 				<meta charSet="UTF-8" />
 				<meta name="viewport" content="width=device-width, initial-scale=1.0" />

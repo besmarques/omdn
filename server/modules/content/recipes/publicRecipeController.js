@@ -64,6 +64,7 @@ export default function createPublicRecipeController(
 			const result = await publicRecipes.list({
 				cursor: decodeCursor(req.query.cursor),
 				limit: parseLimit(req.query.limit),
+				locale: req.params.locale,
 			});
 
 			return res.json({
@@ -80,14 +81,17 @@ export default function createPublicRecipeController(
 
 	async function getBySlug(req, res, next) {
 		try {
-			const result = await publicRecipes.getBySlug(req.params.slug);
+			const result = await publicRecipes.getBySlug(req.params.slug, { locale: req.params.locale });
 
 			if (!result) {
 				return res.status(404).json({ status: false, message: `${itemName} not found` });
 			}
 
 			if (result.redirect) {
-				return res.redirect(301, `${basePath}/${result.canonicalSlug}`);
+				const localizedBasePath = req.params.locale
+					? basePath.replace(/^\/api/u, `/api/${encodeURIComponent(req.params.locale)}`)
+					: basePath;
+				return res.redirect(301, `${localizedBasePath}/${result.canonicalSlug}`);
 			}
 
 			return res.json({ status: true, data: result[resultKey] });
@@ -98,7 +102,7 @@ export default function createPublicRecipeController(
 
 	async function archive(req, res, next) {
 		try {
-			const result = await publicRecipes.listArchivePage(parsePage(req.query.page));
+			const result = await publicRecipes.listArchivePage(parsePage(req.query.page), { locale: req.params.locale });
 
 			if (!result) {
 				return res.status(404).json({ status: false, message: `${itemName} archive page not found` });

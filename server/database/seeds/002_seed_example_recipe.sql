@@ -29,14 +29,25 @@ SET @seed_recipe_author_id = (
 SET @seed_recipe_post_id = (
 	SELECT resource_id
 	FROM route_slugs
-	WHERE resource_type = 'post' AND slug = 'bolachas-de-gengibre'
+	WHERE resource_type = 'post' AND locale = 'pt' AND slug = 'bolachas-de-gengibre'
 	LIMIT 1
 );
+
+INSERT INTO content_translation_groups (created_at)
+SELECT CURRENT_TIMESTAMP(3)
+WHERE @seed_recipe_post_id IS NULL;
+
+SET @seed_recipe_translation_group_id = CASE
+	WHEN @seed_recipe_post_id IS NULL THEN LAST_INSERT_ID()
+	ELSE (SELECT translation_group_id FROM posts WHERE id = @seed_recipe_post_id LIMIT 1)
+END;
 
 INSERT INTO posts (
 	owner_user_id,
 	author_id,
 	content_type,
+	locale,
+	translation_group_id,
 	status,
 	visibility,
 	published_at
@@ -45,6 +56,8 @@ SELECT
 	@seed_recipe_user_id,
 	@seed_recipe_author_id,
 	'recipe',
+	'pt',
+	@seed_recipe_translation_group_id,
 	'published',
 	'public',
 	'2025-12-01 10:00:00.000'
@@ -133,7 +146,7 @@ VALUES (
 	@seed_recipe_revision_id
 );
 
-INSERT IGNORE INTO route_slugs (resource_type, resource_id, slug, kind)
-VALUES ('post', @seed_recipe_post_id, 'bolachas-de-gengibre', 'canonical');
+INSERT IGNORE INTO route_slugs (resource_type, resource_id, locale, slug, kind)
+VALUES ('post', @seed_recipe_post_id, 'pt', 'bolachas-de-gengibre', 'canonical');
 
 COMMIT;

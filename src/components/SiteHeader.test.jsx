@@ -7,25 +7,41 @@ import { describe, expect, it } from 'vitest';
 import SiteHeader from './SiteHeader';
 import createQueryClient from '../query/createQueryClient';
 
-function renderHeader() {
+const language = {
+	defaultLocale: 'pt',
+	languages: [
+		{ locale: 'pt', routes: { article: 'artigos', recipe: 'receitas' } },
+		{ locale: 'en', routes: { article: 'articles', recipe: 'recipes' } },
+	],
+	locale: 'pt',
+};
+
+function renderHeader(currentLanguage = language) {
 	return renderToStaticMarkup(
 		<QueryClientProvider client={createQueryClient()}>
 			<MemoryRouter>
-				<SiteHeader />
+				<SiteHeader language={currentLanguage} />
 			</MemoryRouter>
 		</QueryClientProvider>,
 	);
 }
 
 describe('site header', () => {
-	it('shows the public content navigation', () => {
+	it('uses localized public content routes', () => {
 		const html = renderHeader();
 
 		expect(html).toContain('Home');
-		expect(html).toContain('href="/recipes"');
+		expect(html).toContain('href="/receitas"');
 		expect(html).toContain('Receitas');
-		expect(html).toContain('href="/articles"');
+		expect(html).toContain('href="/artigos"');
 		expect(html).toContain('Artigos');
+	});
+
+	it('adds the locale folder and translated route segment outside the default language', () => {
+		const html = renderHeader({ ...language, locale: 'en' });
+
+		expect(html).toContain('href="/en/recipes"');
+		expect(html).toContain('href="/en/articles"');
 	});
 
 	it('keeps authentication and account controls out of the public header', () => {

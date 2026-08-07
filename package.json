@@ -6,7 +6,8 @@
 	"imports": {
 		"#content/*": "./src/content/*",
 		"#framework/*": "./src/framework/*.js",
-		"#server/*": "./server/*.js"
+		"#server/*": "./server/*.js",
+		"#shared/*": "./shared/*"
 	},
 	"scripts": {
 		"test": "vitest run",

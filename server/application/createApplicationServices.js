@@ -11,6 +11,8 @@ import requireAuth from '#server/modules/auth/shared/middleware/requireAuth';
 import createMySqlRateLimitStore from '#server/modules/auth/shared/middleware/mySqlRateLimitStore';
 import resolvePrincipal from '#server/modules/auth/shared/middleware/resolvePrincipal';
 import createContentTypeSettingsRepository from '#server/modules/content/contentTypeSettingsRepository';
+import createContentLanguageRepository from '#server/modules/content/languages/contentLanguageRepository';
+import createContentLanguageService from '#server/modules/content/languages/contentLanguageService';
 import createPublicArticleRepository from '#server/modules/content/articles/publicArticleRepository';
 import createPublicArticleService from '#server/modules/content/articles/publicArticleService';
 import createPublicationScheduleRepository from '#server/modules/content/publication/publicationScheduleRepository';
@@ -39,9 +41,10 @@ export default function createApplicationServices(db, config) {
 	});
 	const deletedAccountCleanupRepository = createDeletedAccountCleanupRepository(db);
 	const deletedAccountCleanupWorker = createDeletedAccountCleanupWorker({ repository: deletedAccountCleanupRepository });
+	const contentLanguages = createContentLanguageService(createContentLanguageRepository(db));
 	const mail = createMailService(config);
-	const publicRecipes = createPublicRecipeService(createPublicRecipeRepository(db));
-	const publicArticles = createPublicArticleService(createPublicArticleRepository(db));
+	const publicRecipes = createPublicRecipeService(createPublicRecipeRepository(db), { languages: contentLanguages });
+	const publicArticles = createPublicArticleService(createPublicArticleRepository(db), { languages: contentLanguages });
 	const contentTypeSettings = createContentTypeSettingsRepository(db);
 	const adminAccessRepository = createAdminAccessRepository(db);
 	const mediaRepository = createMediaRepository(db);
@@ -69,6 +72,7 @@ export default function createApplicationServices(db, config) {
 			listUsers: adminAccessRepository.listUsers,
 		}),
 		contentTypeSettings,
+		contentLanguages,
 		media: Object.freeze({ list: mediaRepository.list }),
 		publicArticles,
 		publicBaseUrl: config.publicBaseUrl,

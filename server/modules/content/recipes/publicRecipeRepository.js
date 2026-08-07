@@ -2,6 +2,8 @@ const publicRecipeSelection = `
 	SELECT
 		posts.id,
 		posts.content_type,
+		posts.locale,
+		posts.translation_group_id,
 		posts.published_at,
 		authors.id AS author_id,
 		authors.display_name AS author_display_name,
@@ -34,6 +36,7 @@ const publicRecipeSelection = `
 	INNER JOIN route_slugs AS canonical_slug
 		ON canonical_slug.resource_type = 'post'
 		AND canonical_slug.resource_id = posts.id
+		AND canonical_slug.locale = posts.locale
 		AND canonical_slug.kind = 'canonical'
 `;
 
@@ -65,33 +68,61 @@ export default function createPublicRecipeRepository(db, { contentType = 'recipe
 		);
 		return rows.map((row) => ({ ...row, media: media.filter(({ revision_id: id }) => Number(id) === Number(row.revision_id)) }));
 	}
-	async function findBySlug(slug) {
+
+	async function listTranslations(translationGroupId) {
+		const [rows] = await db.execute(
+			`SELECT translated.id, translated.locale, canonical.slug
+			 FROM posts AS translated
+			 INNER JOIN content_languages AS language
+				ON language.locale = translated.locale
+				AND language.is_active = 1
+			 INNER JOIN post_revision_heads AS heads
+				ON heads.post_id = translated.id
+				AND heads.published_revision_id IS NOT NULL
+			 INNER JOIN route_slugs AS canonical
+				ON canonical.resource_type = 'post'
+				AND canonical.resource_id = translated.id
+				AND canonical.locale = translated.locale
+				AND canonical.kind = 'canonical'
+			 WHERE translated.translation_group_id = ?
+			   AND translated.content_type = ?
+			   AND translated.status = 'published'
+			   AND translated.visibility = 'public'
+			   AND translated.published_at IS NOT NULL
+			   AND translated.trashed_at IS NULL
+			 ORDER BY language.sort_order, translated.locale`,
+			[translationGroupId, contentType],
+		);
+		return rows.map((row) => ({ id: Number(row.id), locale: row.locale, slug: row.slug }));
+	}
+
+	async function findBySlug(slug, locale) {
 		const [rows] = await db.execute(
 			`${publicRecipeSelection}
 			 INNER JOIN route_slugs AS requested_slug
 				ON requested_slug.resource_type = 'post'
 				AND requested_slug.resource_id = posts.id
+				AND requested_slug.locale = posts.locale
 			 WHERE ${publicRecipePredicate}
+				AND posts.locale = ?
+				AND requested_slug.locale = ?
 				AND requested_slug.slug = ?
 			 LIMIT 1`,
-			[slug],
+			[locale, locale, slug],
 		);
 
-		if (!rows[0]) {
-			return null;
-		}
-
+		if (!rows[0]) return null;
 		const [row] = await attachMedia([rows[0]]);
 		return {
 			...row,
 			requested_slug_kind: rows[0].canonical_slug === slug ? 'canonical' : 'redirect',
+			translations: await listTranslations(row.translation_group_id),
 		};
 	}
 
-	async function list({ limit, cursor = null }) {
-		const parameters = [];
+	async function list({ limit, cursor = null, locale }) {
+		const parameters = [locale];
 		let cursorPredicate = '';
-
 		if (cursor) {
 			cursorPredicate = `
 				AND (
@@ -100,47 +131,40 @@ export default function createPublicRecipeRepository(db, { contentType = 'recipe
 				)`;
 			parameters.push(cursor.publishedAt, cursor.publishedAt, cursor.id);
 		}
-
 		parameters.push(limit);
-
 		const [rows] = await db.execute(
 			`${publicRecipeSelection}
 			 WHERE ${publicRecipePredicate}
+			   AND posts.locale = ?
 			 ${cursorPredicate}
 			 ORDER BY posts.published_at DESC, posts.id DESC
 			 LIMIT ?`,
 			parameters,
 		);
-
 		return attachMedia(rows);
 	}
 
-	async function count() {
+	async function count(locale) {
 		const [[row]] = await db.execute(
 			`SELECT COUNT(*) AS total
 			 FROM (${publicRecipeSelection}
-				WHERE ${publicRecipePredicate}) AS public_recipes`,
+				WHERE ${publicRecipePredicate} AND posts.locale = ?) AS public_recipes`,
+			[locale],
 		);
-
 		return Number(row.total);
 	}
 
-	async function listPage({ limit, offset }) {
+	async function listPage({ limit, offset, locale }) {
 		const [rows] = await db.execute(
 			`${publicRecipeSelection}
 			 WHERE ${publicRecipePredicate}
+			   AND posts.locale = ?
 			 ORDER BY posts.published_at DESC, posts.id DESC
 			 LIMIT ? OFFSET ?`,
-			[limit, offset],
+			[locale, limit, offset],
 		);
-
 		return attachMedia(rows);
 	}
 
-	return {
-		count,
-		findBySlug,
-		list,
-		listPage,
-	};
+	return { count, findBySlug, list, listPage, listTranslations };
 }

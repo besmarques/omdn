@@ -1,6 +1,7 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
 	createAdminCategory,
+	createAdminPostTranslation,
 	createAdminTag,
 	deleteAdminTaxonomy,
 	getAdminContentType,
@@ -67,6 +68,17 @@ export function useUpdateAdminPost(contentType, id) {
 				client.invalidateQueries({ queryKey: adminContentTypeKey(contentType) });
 				client.invalidateQueries({ queryKey: adminPostKey(contentType, id) });
 			}
+		},
+	});
+}
+export function useCreatePostTranslation(contentType, id) {
+	const client = useQueryClient();
+	return useMutation({
+		mutationFn: (locale) => createAdminPostTranslation(contentType, id, locale),
+		onSuccess: (result) => {
+			if (!result.ok) return;
+			client.invalidateQueries({ queryKey: adminContentTypeKey(contentType) });
+			client.invalidateQueries({ queryKey: adminPostKey(contentType, id) });
 		},
 	});
 }

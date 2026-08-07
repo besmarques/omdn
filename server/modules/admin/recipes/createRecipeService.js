@@ -15,7 +15,7 @@ export function slugifyRecipeTitle(title) {
 		.replace(/-+$/gu, '');
 }
 
-export default function createRecipeService(repository, { now = () => new Date() } = {}) {
+export default function createRecipeService(repository, { languages = null, now = () => new Date() } = {}) {
 	return async function createRecipe(input, actor) {
 		const descriptionHtml = sanitizePostDescriptionHtml(input.descriptionHtml);
 		const description = derivePostDescriptionText(descriptionHtml);
@@ -49,6 +49,8 @@ export default function createRecipeService(repository, { now = () => new Date()
 			throw new RangeError('Scheduled publication must be in the future');
 		}
 
+		const locale = languages ? await languages.resolveCreationLocale(input.locale) : input.locale ?? 'pt';
+
 		return repository({
 			actor,
 			categoryId: input.categoryId,
@@ -56,6 +58,7 @@ export default function createRecipeService(repository, { now = () => new Date()
 			createdAt: now(),
 			excerpt: input.excerpt || source.description,
 			isPillar: input.isPillar,
+			locale,
 			media: input.media,
 			plainText: deriveRecipePlainText(source),
 			publication: input.publication,

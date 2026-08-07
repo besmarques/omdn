@@ -18,6 +18,12 @@ export function getAdminPost(contentType, id) {
 export function updateAdminPost(contentType, id, post) {
 	return requestApi(`/api/admin/content-types/${contentType}/posts/${id}`, { method: 'PUT', body: JSON.stringify(post) });
 }
+export function createAdminPostTranslation(contentType, id, locale) {
+	return requestApi(`/api/admin/content-types/${contentType}/posts/${id}/translations`, {
+		method: 'POST',
+		body: JSON.stringify({ locale }),
+	});
+}
 export function transitionAdminPost(contentType, id, action, input) {
 	return requestApi(`/api/admin/content-types/${contentType}/posts/${id}/actions/${action}`, {
 		method: 'POST',

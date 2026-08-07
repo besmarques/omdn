@@ -8,7 +8,7 @@ export function loader({ context }) {
 	);
 
 	if (permissions.includes('settings.manage')) {
-		throw redirect('/admin/settings/media');
+		throw redirect('/admin/settings/languages');
 	}
 
 	if (permissions.includes('users.manage')) {

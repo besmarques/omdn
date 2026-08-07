@@ -1,4 +1,5 @@
 import { requestApi } from './authApi';
+import contentApiPath from './contentApiPath';
 
 function requireData(result, fallbackMessage) {
 	if (!result.ok) throw new Error(result.body?.message ?? fallbackMessage);
@@ -7,12 +8,18 @@ function requireData(result, fallbackMessage) {
 	return result.body.data;
 }
 
-export async function getRecipe(slug) {
-	const result = await requestApi(`/api/recipes/${encodeURIComponent(slug)}`);
+export async function getRecipe(slug, language) {
+	const result = await requestApi(
+		contentApiPath(`/recipes/${encodeURIComponent(slug)}`, language),
+	);
+
 	return requireData(result, 'Unable to load the recipe');
 }
 
-export async function getRecipeArchivePage(page) {
-	const result = await requestApi(`/api/recipes/archive?page=${encodeURIComponent(page)}`);
+export async function getRecipeArchivePage(page, language) {
+	const result = await requestApi(
+		`${contentApiPath('/recipes/archive', language)}?page=${encodeURIComponent(page)}`,
+	);
+
 	return requireData(result, 'Unable to load recipes');
 }

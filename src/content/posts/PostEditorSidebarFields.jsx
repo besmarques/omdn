@@ -5,15 +5,26 @@ import {
 	NativeSelectOption,
 } from '../../components/ui/native-select';
 
+const editablePublicationStatuses = new Set([
+	'draft',
+	'in_review',
+	'scheduled',
+	'archived',
+]);
+
 export default function PostEditorSidebarFields({
 	canPublish,
 	categories = [],
+	editStatus,
 	onPublicationChange,
 	publication,
 	selectedCategoryId,
 	selectedTagIds = [],
 	tags = [],
 }) {
+	const editing = Boolean(editStatus);
+	const canPublishFromStatus = editablePublicationStatuses.has(editStatus);
+
 	return (
 		<>
 			<fieldset className="grid gap-4 rounded-lg border p-4">
@@ -21,10 +32,16 @@ export default function PostEditorSidebarFields({
 					Publication
 				</legend>
 
+				{editing && (
+					<p className="text-sm">
+						Current status: <strong>{editStatus}</strong>
+					</p>
+				)}
+
 				{canPublish ? (
 					<>
 						<FormField
-							label="Publication"
+							label={editing ? 'After saving' : 'Publication'}
 							name="publication"
 						>
 							<NativeSelect
@@ -33,17 +50,47 @@ export default function PostEditorSidebarFields({
 								value={publication}
 								onChange={onPublicationChange}
 							>
-								<NativeSelectOption value="draft">
-									Save as draft
-								</NativeSelectOption>
+								{editing ? (
+									<>
+										<NativeSelectOption value="save">
+											Save changes only
+										</NativeSelectOption>
 
-								<NativeSelectOption value="publish">
-									Publish immediately
-								</NativeSelectOption>
+										{canPublishFromStatus && (
+											<>
+												<NativeSelectOption value="publish">
+													Publish immediately
+												</NativeSelectOption>
 
-								<NativeSelectOption value="schedule">
-									Schedule publication
-								</NativeSelectOption>
+												<NativeSelectOption value="schedule">
+													{editStatus === 'scheduled'
+														? 'Reschedule publication'
+														: 'Schedule publication'}
+												</NativeSelectOption>
+											</>
+										)}
+
+										{editStatus === 'published' && (
+											<NativeSelectOption value="unpublish">
+												Save and unpublish
+											</NativeSelectOption>
+										)}
+									</>
+								) : (
+									<>
+										<NativeSelectOption value="draft">
+											Save as draft
+										</NativeSelectOption>
+
+										<NativeSelectOption value="publish">
+											Publish immediately
+										</NativeSelectOption>
+
+										<NativeSelectOption value="schedule">
+											Schedule publication
+										</NativeSelectOption>
+									</>
+								)}
 							</NativeSelect>
 						</FormField>
 
@@ -63,7 +110,9 @@ export default function PostEditorSidebarFields({
 					</>
 				) : (
 					<p className="text-sm text-muted-foreground">
-						Publication is managed from the content list.
+						{editing
+							? 'You do not have permission to change publication status.'
+							: 'Publication is managed from the content list.'}
 					</p>
 				)}
 			</fieldset>

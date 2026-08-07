@@ -30,6 +30,7 @@ describe('public content routes', () => {
 		expect(canonical.body).toEqual({ status: true, data: { id: 1, title: 'Biscuits' } });
 		expect(historical.status).toBe(301);
 		expect(historical.headers.location).toBe('/api/recipes/biscuits');
+		expect(publicRecipes.getBySlug).toHaveBeenCalledWith('biscuits', { locale: undefined });
 	});
 
 	it('returns a JSON 404 for an unpublished or missing recipe', async () => {
@@ -58,7 +59,7 @@ describe('public content routes', () => {
 			publishedAt: '2026-08-05T00:00:00.000Z',
 		});
 		expect(invalid.status).toBe(400);
-		expect(publicRecipes.list).toHaveBeenCalledWith({ cursor: null, limit: 1 });
+		expect(publicRecipes.list).toHaveBeenCalledWith({ cursor: null, limit: 1, locale: undefined });
 	});
 
 	it('returns numbered archive pages and rejects missing or malformed pages', async () => {
@@ -73,8 +74,20 @@ describe('public content routes', () => {
 		const invalid = await request(app).get('/api/recipes/archive?page=zero');
 
 		expect(response.body).toEqual({ status: true, data: { items: [], page: 2, totalPages: 3 } });
-		expect(publicRecipes.listArchivePage).toHaveBeenCalledWith(2);
+		expect(publicRecipes.listArchivePage).toHaveBeenCalledWith(2, { locale: undefined });
 		expect(missing.status).toBe(404);
 		expect(invalid.status).toBe(400);
 	});
+	it('uses language folders for localized content APIs', async () => {
+		const publicRecipes = {
+			getBySlug: vi.fn().mockResolvedValue({ canonicalSlug: 'king-cake', redirect: false, recipe: { id: 2, title: 'King cake' } }),
+			list: vi.fn(),
+		};
+
+		const response = await request(createApp(publicRecipes)).get('/api/en/recipes/king-cake');
+
+		expect(response.status).toBe(200);
+		expect(publicRecipes.getBySlug).toHaveBeenCalledWith('king-cake', { locale: 'en' });
+	});
+
 });

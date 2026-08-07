@@ -9,14 +9,50 @@ function canEdit(req, post) {
 	);
 }
 
-export default function createEditPostController(repository, normalizers) {
+export default function createEditPostController(repository, normalizers, { languages = null } = {}) {
 	async function get(req, res, next) {
 		try {
 			const post = await repository.findById(req.params.contentType, Number(req.params.id));
 			if (!post) return res.status(404).json({ status: false, message: 'Post not found' });
 			if (!canEdit(req, post)) return res.status(403).json({ status: false, message: 'Forbidden' });
-			return res.json({ status: true, data: post });
+			let languageConfig = null;
+			if (languages) {
+				const configuredLanguages = await languages.list();
+				languageConfig = {
+					defaultLocale: configuredLanguages.find((language) => language.default)?.locale ?? null,
+					languages: configuredLanguages,
+				};
+			}
+			return res.json({ status: true, data: { ...post, languageConfig } });
 		} catch (error) {
+			return next(error);
+		}
+	}
+
+	async function createTranslation(req, res, next) {
+		try {
+			const existing = await repository.findById(req.params.contentType, Number(req.params.id));
+			if (!existing) return res.status(404).json({ status: false, message: 'Post not found' });
+			if (!canEdit(req, existing)) return res.status(403).json({ status: false, message: 'Forbidden' });
+			if (!languages) return res.status(503).json({ status: false, message: 'Content languages are unavailable' });
+			const targetLocale = await languages.resolveCreationLocale(req.body?.locale);
+			if (targetLocale === existing.locale) {
+				return res.status(409).json({ status: false, message: 'That translation already exists' });
+			}
+			const translation = await repository.createTranslation({
+				actor: { displayName: req.auth.user.display_name, id: req.auth.user.id },
+				contentType: req.params.contentType,
+				sourcePostId: existing.id,
+				targetLocale,
+			});
+			return res.status(201).json({ status: true, data: translation });
+		} catch (error) {
+			if (error.code === 'TRANSLATION_EXISTS' || error.code === 'ER_DUP_ENTRY') {
+				return res.status(409).json({ status: false, message: 'A translation already exists for that language' });
+			}
+			if (error instanceof TypeError || error instanceof RangeError) {
+				return res.status(400).json({ status: false, message: error.message });
+			}
 			return next(error);
 		}
 	}
@@ -24,7 +60,7 @@ export default function createEditPostController(repository, normalizers) {
 	async function update(req, res, next) {
 		const schema = schemas[req.params.contentType];
 		if (!schema) return res.status(404).json({ status: false, message: 'Content type not found' });
-		const { expectedLockVersion, ...body } = req.body ?? {};
+		const { expectedLockVersion, locale: _locale, ...body } = req.body ?? {};
 		const validation = schema.safeParse(body);
 		if (!validation.success || !Number.isSafeInteger(expectedLockVersion) || expectedLockVersion < 1)
 			return res.status(400).json({
@@ -44,10 +80,10 @@ export default function createEditPostController(repository, normalizers) {
 			return res.json({ status: true, data: result });
 		} catch (error) {
 			if (error.code === 'EDIT_CONFLICT') return res.status(409).json({ status: false, message: error.message });
-			if (error.code === 'ER_DUP_ENTRY') return res.status(409).json({ status: false, message: 'That slug is already in use' });
+			if (error.code === 'ER_DUP_ENTRY') return res.status(409).json({ status: false, message: 'That slug is already in use in this language' });
 			if (error instanceof RangeError || error instanceof TypeError) return res.status(400).json({ status: false, message: error.message });
 			return next(error);
 		}
 	}
-	return { get, update };
+	return { createTranslation, get, update };
 }

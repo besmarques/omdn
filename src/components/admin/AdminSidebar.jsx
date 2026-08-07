@@ -9,6 +9,7 @@ import {
 	FolderTree,
 	Image,
 	LayoutDashboard,
+	Languages,
 	LockKeyhole,
 	Tags,
 	UserCog,
@@ -295,6 +296,15 @@ export default function AdminSidebar({
 						collapsed={collapsed}
 						label={t('admin.settings')}
 					>
+						{canManageMediaSettings && (
+							<SidebarLink
+								collapsed={collapsed}
+								icon={Languages}
+								label={t('admin.languages')}
+								to="/admin/settings/languages"
+							/>
+						)}
+
 						{canManageMediaSettings && (
 							<SidebarLink
 								collapsed={collapsed}

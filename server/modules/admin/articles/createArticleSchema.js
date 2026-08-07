@@ -7,6 +7,7 @@ const slug = z
 	.trim()
 	.max(200)
 	.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u, 'Use a lowercase hyphenated slug');
+const locale = z.string().trim().toLowerCase().regex(/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/u, 'Choose a valid content language');
 
 export const createArticleSchema = z
 	.object({
@@ -16,6 +17,7 @@ export const createArticleSchema = z
 		descriptionHtml: z.string().trim().min(1).max(20000),
 		excerpt: z.string().trim().max(1000).optional(),
 		isPillar: z.boolean().default(false),
+		locale: locale.optional(),
 		media: postMediaSchema.default({ featured: null, gallery: [] }),
 		publication: z.enum(['draft', 'publish', 'schedule']).default('draft'),
 		publishAt: z.string().datetime({ offset: true }).optional(),

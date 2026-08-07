@@ -5,13 +5,17 @@ import PostEditor from '../content/posts/PostEditor';
 import PostEditorSidebarFields from '../content/posts/PostEditorSidebarFields';
 import PostMainFields from '../content/posts/PostMainFields';
 import PostMediaFields from '../content/posts/PostMediaFields';
+import { PostTranslationsField } from '../content/posts/PostLanguageFields';
 import PostTypeEditorFields from '../content/posts/PostTypeEditorFields';
 import SeoEditor from '../content/seo/SeoEditor';
+import { localizedContentTypePath } from '#shared/contentLanguages.js';
 import {
 	useAdminContentType,
 	useAdminPost,
+	useTransitionAdminPost,
 	useUpdateAdminPost,
 } from '../query/adminContentTypeQuery';
+import { useCurrentAccount } from '../query/currentAccountQuery';
 
 function linesFromIngredients(items = []) {
 	return items
@@ -63,13 +67,24 @@ function textFromHtml(value) {
 		.trim();
 }
 
+function canPublishPost(account, post) {
+	return (
+		account.permissions.includes('posts.publish_all') ||
+		(account.permissions.includes('posts.publish_own') &&
+			Number(account.user.id) === Number(post.owner_user_id))
+	);
+}
+
 function LoadedEditor({
+	account,
 	contentType,
 	post,
 	taxonomies,
 }) {
 	const navigate = useNavigate();
 	const mutation = useUpdateAdminPost(contentType, post.id);
+	const transitionMutation = useTransitionAdminPost(contentType);
+	const canPublish = canPublishPost(account, post);
 	const source = post.source;
 
 	const [title, setTitle] = useState(source.title);
@@ -83,6 +98,7 @@ function LoadedEditor({
 	const [excerpt, setExcerpt] = useState(post.excerpt || '');
 	const [message, setMessage] = useState('');
 	const [media, setMedia] = useState(post.media);
+	const [publication, setPublication] = useState('save');
 
 	const [ingredients, setIngredients] = useState(
 		contentType === 'recipe'
@@ -163,16 +179,31 @@ function LoadedEditor({
 
 		const result = await mutation.mutateAsync(payload);
 
-		setMessage(
-			result.body?.message ??
-				(result.ok
-					? 'Post updated'
-					: 'Unable to update post'),
-		);
-
-		if (result.ok) {
-			navigate(`/admin/${contentType}s`);
+		if (!result.ok) {
+			setMessage(result.body?.message ?? 'Unable to update post');
+			return;
 		}
+
+		if (publication !== 'save') {
+			const publishAt = form.get('publishAt');
+			const transitionResult = await transitionMutation.mutateAsync({
+				action: publication,
+				id: post.id,
+				input: {
+					expectedLockVersion: result.body.data.lockVersion,
+					...(publication === 'schedule' && publishAt
+						? { publishAt: new Date(publishAt).toISOString() }
+						: {}),
+				},
+			});
+
+			if (!transitionResult.ok) {
+				setMessage(transitionResult.body?.message ?? 'Post saved, but publication status could not be changed');
+				return;
+			}
+		}
+
+		navigate(`/admin/${contentType}s`);
 	}
 
 	return (
@@ -181,14 +212,18 @@ function LoadedEditor({
 			message={message}
 			onSubmit={submit}
 			submitLabel={`Update ${contentType}`}
-			submitting={mutation.isPending}
+			submitting={mutation.isPending || transitionMutation.isPending}
 			title={`Edit ${contentType}`}
 			sidebar={
 				<>
+					<PostTranslationsField contentType={contentType} post={post} />
+
 					<PostEditorSidebarFields
-						canPublish={false}
+						canPublish={canPublish}
 						categories={taxonomies.categories}
-						publication="draft"
+						editStatus={post.status}
+						onPublicationChange={(event) => setPublication(event.target.value)}
+						publication={publication}
 						selectedCategoryId={
 							post.primary_category_id
 						}
@@ -246,7 +281,15 @@ function LoadedEditor({
 				excerpt={excerpt}
 				focusKeyword={post.focus_keyword}
 				isPillar={post.is_pillar_content}
-				path={`/${contentType}s/${slug}`}
+				path={localizedContentTypePath(
+					{
+						...(post.languageConfig ?? { languages: [] }),
+						defaultLocale: post.languageConfig?.defaultLocale ?? post.locale,
+						locale: post.locale,
+					},
+					contentType,
+					slug,
+				)}
 				seoDescription={post.seo_description}
 				seoTitle={post.seo_title}
 				title={title}
@@ -262,8 +305,9 @@ export default function AdminPostEditPage({
 }) {
 	const post = useAdminPost(contentType, id);
 	const taxonomies = useAdminContentType(contentType);
+	const account = useCurrentAccount();
 
-	if (post.isPending || taxonomies.isPending) {
+	if (post.isPending || taxonomies.isPending || account.isPending) {
 		return (
 			<main className="p-6">
 				<p>Loading editor…</p>
@@ -271,12 +315,13 @@ export default function AdminPostEditPage({
 		);
 	}
 
-	if (post.error || taxonomies.error) {
+	if (post.error || taxonomies.error || account.error) {
 		return (
 			<main className="p-6">
 				<p role="alert">
 					{post.error?.message ||
-						taxonomies.error?.message}
+						taxonomies.error?.message ||
+						account.error?.message}
 				</p>
 			</main>
 		);
@@ -285,6 +330,7 @@ export default function AdminPostEditPage({
 	return (
 		<LoadedEditor
 			key={`${contentType}-${id}-${post.data.lock_version}`}
+			account={account.data}
 			contentType={contentType}
 			post={post.data}
 			taxonomies={taxonomies.data}

@@ -25,18 +25,8 @@ const developmentRoutes =
 export default [
 	layout('routes/public-layout.jsx', [
 		index('routes/home.jsx'),
-		route('articles', 'routes/articles.jsx'),
-		route(
-			'articles/:slug',
-			'routes/article.jsx',
-		),
-		route('recipes', 'routes/recipes.jsx'),
-		route(
-			'recipes/:slug',
-			'routes/recipe.jsx',
-		),
 		...developmentRoutes,
-		route('*', 'routes/not-found.jsx'),
+		route('*', 'routes/public-content.jsx'),
 	]),
 	layout('routes/auth-layout.jsx', [
 		route('omdn-admin', 'routes/login.jsx'),
@@ -94,6 +84,10 @@ export default [
 		route(
 			'admin/settings',
 			'routes/admin-settings.jsx',
+		),
+		route(
+			'admin/settings/languages',
+			'routes/admin-languages.jsx',
 		),
 		route(
 			'admin/settings/media',

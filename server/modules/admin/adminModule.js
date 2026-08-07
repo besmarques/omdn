@@ -16,6 +16,9 @@ import createRecipeRepository from '#server/modules/admin/recipes/createRecipeRe
 import createRecipeService from '#server/modules/admin/recipes/createRecipeService';
 import createTestAdminAccessController from '#server/modules/admin/testAccess/testAdminAccessController';
 import createTestAdminAccessService from '#server/modules/admin/testAccess/testAdminAccessService';
+import createContentLanguageController from '#server/modules/content/languages/contentLanguageController';
+import createContentLanguageRepository from '#server/modules/content/languages/contentLanguageRepository';
+import createContentLanguageService from '#server/modules/content/languages/contentLanguageService';
 import createLocalMediaStorage from '#server/modules/media/localMediaStorage';
 import createMediaController from '#server/modules/media/mediaController';
 import createMediaRepository from '#server/modules/media/mediaRepository';
@@ -23,16 +26,22 @@ import createMediaService from '#server/modules/media/mediaService';
 
 export default function createAdminModule(db, config, { jobs = null } = {}) {
 	const testAdminAccessService = createTestAdminAccessService();
+	const contentLanguages = createContentLanguageService(createContentLanguageRepository(db));
+	const contentLanguageController = createContentLanguageController(contentLanguages);
 	const testAdminAccessController = createTestAdminAccessController(testAdminAccessService);
 	const adminAccessController = createAdminAccessController(createAdminAccessService(createAdminAccessRepository(db)));
-	const recipeController = createRecipeController(createRecipeService(createRecipeRepository(db)));
-	const articleController = createArticleController(createArticleService(createArticleRepository(db)));
+	const recipeController = createRecipeController(createRecipeService(createRecipeRepository(db), { languages: contentLanguages }));
+	const articleController = createArticleController(createArticleService(createArticleRepository(db), { languages: contentLanguages }));
 	const contentTypeController = createAdminContentTypeController(createAdminContentTypeRepository(db));
 	const editPostRepository = createEditPostRepository(db);
-	const editPostController = createEditPostController(editPostRepository, {
-		article: createArticleService(async (record) => record),
-		recipe: createRecipeService(async (record) => record),
-	});
+	const editPostController = createEditPostController(
+		editPostRepository,
+		{
+			article: createArticleService(async (record) => record, { languages: contentLanguages }),
+			recipe: createRecipeService(async (record) => record, { languages: contentLanguages }),
+		},
+		{ languages: contentLanguages },
+	);
 	const postLifecycleController = createPostLifecycleController(editPostRepository, createPostLifecycleRepository(db));
 	const mediaRepository = createMediaRepository(db);
 	const mediaStorage = createLocalMediaStorage(config?.mediaStoragePath ?? 'storage/media');
@@ -46,6 +55,7 @@ export default function createAdminModule(db, config, { jobs = null } = {}) {
 	return createAdminRoutes({
 		adminAccessController,
 		articleController,
+		contentLanguageController,
 		contentTypeController,
 		editPostController,
 		mediaController,

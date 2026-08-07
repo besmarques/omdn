@@ -30,14 +30,17 @@ export default function createRecipeRepository(db, { contentType = 'recipe', tem
 				 ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)`,
 				[record.actor.id, record.actor.displayName],
 			);
+			const [translationGroupResult] = await connection.execute(`INSERT INTO content_translation_groups () VALUES ()`);
 			const [postResult] = await connection.execute(
 				`INSERT INTO posts (
-					owner_user_id, author_id, content_type, status, visibility, is_pillar_content, primary_category_id, published_at
-				 ) VALUES (?, ?, ?, ?, 'public', ?, ?, ?)`,
+					owner_user_id, author_id, content_type, locale, translation_group_id, status, visibility, is_pillar_content, primary_category_id, published_at
+				 ) VALUES (?, ?, ?, ?, ?, ?, 'public', ?, ?, ?)`,
 				[
 					record.actor.id,
 					authorResult.insertId,
 					contentType,
+					record.locale,
+					translationGroupResult.insertId,
 					published ? 'published' : scheduled ? 'scheduled' : 'draft',
 					record.isPillar,
 					record.categoryId || null,
@@ -84,9 +87,9 @@ export default function createRecipeRepository(db, { contentType = 'recipe', tem
 				[postResult.insertId, revisionResult.insertId, published ? revisionResult.insertId : null],
 			);
 			await connection.execute(
-				`INSERT INTO route_slugs (resource_type, resource_id, slug, kind)
-				 VALUES ('post', ?, ?, 'canonical')`,
-				[postResult.insertId, record.slug],
+				`INSERT INTO route_slugs (resource_type, resource_id, locale, slug, kind)
+				 VALUES ('post', ?, ?, ?, 'canonical')`,
+				[postResult.insertId, record.locale, record.slug],
 			);
 			if (scheduled) {
 				await connection.execute(
@@ -127,6 +130,7 @@ export default function createRecipeRepository(db, { contentType = 'recipe', tem
 
 			return {
 				id: Number(postResult.insertId),
+				locale: record.locale,
 				publication: record.publication,
 				publishAt: record.publishAt?.toISOString() ?? null,
 				slug: record.slug,

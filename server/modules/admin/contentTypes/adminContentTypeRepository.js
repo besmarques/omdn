@@ -7,7 +7,8 @@ export default function createAdminContentTypeRepository(db) {
 				contentType,
 			]),
 			db.execute(
-				`SELECT posts.id, posts.owner_user_id, posts.status, posts.lock_version, posts.updated_at, posts.published_at,
+				`SELECT posts.id, posts.owner_user_id, posts.status, posts.locale, posts.translation_group_id,
+				        posts.lock_version, posts.updated_at, posts.published_at,
 				        post_revisions.title, route_slugs.slug, authors.display_name AS author
 				 FROM posts
 				 INNER JOIN post_revision_heads ON post_revision_heads.post_id = posts.id
@@ -50,6 +51,7 @@ export default function createAdminContentTypeRepository(db) {
 				id: Number(post.id),
 				lock_version: Number(post.lock_version),
 				owner_user_id: Number(post.owner_user_id),
+				translation_group_id: Number(post.translation_group_id),
 			})),
 			tags: tags.map((tag) => ({ ...tag, id: Number(tag.id), post_count: Number(tag.post_count) })),
 		};

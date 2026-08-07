@@ -27,7 +27,7 @@ export default function createRecipeController(createRecipe) {
 
 			return res.status(201).json({ status: true, data: recipe });
 		} catch (error) {
-			if (error instanceof RangeError) {
+			if (error instanceof RangeError || error instanceof TypeError) {
 				return res.status(400).json({ status: false, message: error.message });
 			}
 

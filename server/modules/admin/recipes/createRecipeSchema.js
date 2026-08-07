@@ -9,6 +9,7 @@ const slug = z
 	.max(200)
 	.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u, 'Use a lowercase hyphenated slug');
 const lineId = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u);
+const locale = z.string().trim().toLowerCase().regex(/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/u, 'Choose a valid content language');
 
 export const createRecipeSchema = z
 	.object({
@@ -42,6 +43,7 @@ export const createRecipeSchema = z
 			.max(100),
 		prepMinutes: z.number().int().nonnegative().max(10_000),
 		isPillar: z.boolean().default(false),
+		locale: locale.optional(),
 		media: postMediaSchema.default({ featured: null, gallery: [] }),
 		publication: z.enum(['draft', 'publish', 'schedule']).default('draft'),
 		publishAt: z.string().datetime({ offset: true }).optional(),
