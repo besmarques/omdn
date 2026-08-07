@@ -50,3 +50,6 @@ test-results
 !/docs/diagrams/runtime/*.svg
 /docs/diagrams/*/source/
 storage/media/
+
+# Temporary generated apply scripts
+apply-*.sh
