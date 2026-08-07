@@ -17,6 +17,8 @@ import createLocalMediaStorage from '#server/modules/media/localMediaStorage';
 import createMediaRepository from '#server/modules/media/mediaRepository';
 import createPublicMediaController from '#server/modules/media/publicMediaController';
 
+import createNotificationModule from '#server/modules/notifications/notificationModule';
+
 import createApiRoutes from '#server/routes/apiRoutes';
 
 export default function createApp(
@@ -81,6 +83,8 @@ export default function createApp(
 	app.use('/api', session.middleware);
 	app.use('/api', requireCsrfProtection);
 
+	app.use('/api/notifications', createNotificationModule(services.notifications));
+
 	app.use(
 		'/api/auth',
 		createAuthModule(
@@ -95,7 +99,7 @@ export default function createApp(
 	app.use(
 		'/api/admin',
 		authenticated,
-		createAdminModule(db, config),
+		createAdminModule(db, config, { jobs: services.jobs }),
 	);
 
 	app.use(

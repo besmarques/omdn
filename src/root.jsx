@@ -1,5 +1,6 @@
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useRouteError } from 'react-router';
 
+import NotificationProvider from './notifications/NotificationProvider';
 import ServerStateProvider from './query/ServerStateProvider';
 
 import './index.css';
@@ -23,7 +24,9 @@ export default function Root() {
 			</head>
 			<body>
 				<ServerStateProvider>
-					<Outlet />
+					<NotificationProvider>
+						<Outlet />
+					</NotificationProvider>
 				</ServerStateProvider>
 				<ScrollRestoration />
 				<Scripts />
@@ -35,7 +38,6 @@ export default function Root() {
 export function ErrorBoundary() {
 	const error = useRouteError();
 	const notFound = isRouteErrorResponse(error) && error.status === 404;
-
 	return <ErrorDocument notFound={notFound} />;
 }
 

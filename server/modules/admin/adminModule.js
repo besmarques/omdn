@@ -21,69 +21,26 @@ import createMediaController from '#server/modules/media/mediaController';
 import createMediaRepository from '#server/modules/media/mediaRepository';
 import createMediaService from '#server/modules/media/mediaService';
 
-export default function createAdminModule(db, config) {
-	const testAdminAccessService =
-		createTestAdminAccessService();
-
-	const testAdminAccessController =
-		createTestAdminAccessController(
-			testAdminAccessService,
-		);
-
-	const adminAccessController =
-		createAdminAccessController(
-			createAdminAccessService(
-				createAdminAccessRepository(db),
-			),
-		);
-
-	const recipeController = createRecipeController(
-		createRecipeService(createRecipeRepository(db)),
-	);
-
-	const articleController = createArticleController(
-		createArticleService(createArticleRepository(db)),
-	);
-
-	const contentTypeController =
-		createAdminContentTypeController(
-			createAdminContentTypeRepository(db),
-		);
-
-	const editPostRepository =
-		createEditPostRepository(db);
-
-	const editPostController = createEditPostController(
-		editPostRepository,
-		{
-			article: createArticleService(
-				async (record) => record,
-			),
-			recipe: createRecipeService(
-				async (record) => record,
-			),
-		},
-	);
-
-	const postLifecycleController =
-		createPostLifecycleController(
-			editPostRepository,
-			createPostLifecycleRepository(db),
-		);
-
+export default function createAdminModule(db, config, { jobs = null } = {}) {
+	const testAdminAccessService = createTestAdminAccessService();
+	const testAdminAccessController = createTestAdminAccessController(testAdminAccessService);
+	const adminAccessController = createAdminAccessController(createAdminAccessService(createAdminAccessRepository(db)));
+	const recipeController = createRecipeController(createRecipeService(createRecipeRepository(db)));
+	const articleController = createArticleController(createArticleService(createArticleRepository(db)));
+	const contentTypeController = createAdminContentTypeController(createAdminContentTypeRepository(db));
+	const editPostRepository = createEditPostRepository(db);
+	const editPostController = createEditPostController(editPostRepository, {
+		article: createArticleService(async (record) => record),
+		recipe: createRecipeService(async (record) => record),
+	});
+	const postLifecycleController = createPostLifecycleController(editPostRepository, createPostLifecycleRepository(db));
 	const mediaRepository = createMediaRepository(db);
-
-	const mediaStorage = createLocalMediaStorage(
-		config?.mediaStoragePath ?? 'storage/media',
-	);
-
+	const mediaStorage = createLocalMediaStorage(config?.mediaStoragePath ?? 'storage/media');
 	const mediaController = createMediaController(
 		mediaRepository,
-		createMediaService(
-			mediaRepository,
-			mediaStorage,
-		),
+		createMediaService(mediaRepository, mediaStorage),
 		mediaStorage,
+		{ jobs },
 	);
 
 	return createAdminRoutes({

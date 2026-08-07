@@ -85,6 +85,11 @@ export default function createAdminRoutes({
 		mediaController.upload,
 	);
 
+	router.post(
+		'/media/bulk-delete',
+		mediaController.bulkDelete,
+	);
+
 	router.get(
 		'/media/settings',
 		mediaController.settings,
@@ -93,6 +98,22 @@ export default function createAdminRoutes({
 	router.put(
 		'/media/settings',
 		mediaController.updateSettings,
+	);
+
+	router.put(
+		'/media/:id/image',
+		upload.single('image'),
+		mediaController.replaceImage,
+	);
+
+	router.put(
+		'/media/:id',
+		mediaController.updateMetadata,
+	);
+
+	router.delete(
+		'/media/:id',
+		mediaController.deleteOne,
 	);
 
 	router.get(
@@ -147,3 +168,4 @@ export default function createAdminRoutes({
 
 	return router;
 }
+
