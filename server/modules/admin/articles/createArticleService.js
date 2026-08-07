@@ -18,7 +18,7 @@ export default function createArticleService(repository, { languages = null, now
 		const publishAt = input.publishAt ? new Date(input.publishAt) : null;
 		if (!slug) throw new TypeError('Article title must contain letters or numbers when no slug is provided');
 		if (publishAt && publishAt <= now()) throw new RangeError('Scheduled publication must be in the future');
-		const locale = languages ? await languages.resolveCreationLocale(input.locale) : input.locale ?? 'pt';
+		const locale = languages ? await languages.resolveCreationLocale(input.locale) : (input.locale ?? 'pt');
 		return repository({
 			actor,
 			categoryId: input.categoryId,

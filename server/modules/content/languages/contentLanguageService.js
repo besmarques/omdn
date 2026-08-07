@@ -1,21 +1,7 @@
-import {
-	contentTypeRouteDefaults,
-	normalizeContentLocale,
-	normalizeContentRouteSegment,
-} from '#shared/contentLanguages.js';
+import { contentTypeRouteDefaults, normalizeContentLocale, normalizeContentRouteSegment } from '#shared/contentLanguages.js';
 
 const routeTypes = Object.freeze(Object.keys(contentTypeRouteDefaults));
-const reservedRouteSegments = new Set([
-	'account',
-	'admin',
-	'api',
-	'assets',
-	'dev',
-	'media',
-	'omdn-admin',
-	'omdn-register',
-	'verify-email',
-]);
+const reservedRouteSegments = new Set(['account', 'admin', 'api', 'assets', 'dev', 'media', 'omdn-admin', 'omdn-register', 'verify-email']);
 
 function normalizeLanguage(language, index) {
 	const locale = normalizeContentLocale(language?.locale);

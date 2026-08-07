@@ -1,15 +1,9 @@
 import { useMemo, useState } from 'react';
 import Cropper from 'react-easy-crop';
 
-import {
-	AdminEditorDrawerFooter,
-	useAdminEditorDrawer,
-} from '../admin/AdminEditorDrawer';
+import { AdminEditorDrawerFooter, useAdminEditorDrawer } from '../admin/AdminEditorDrawer';
 import { createEditedImageBlob } from '../../lib/imageEditing';
-import {
-	useReplaceMediaImage,
-	useUpdateMediaMetadata,
-} from '../../query/mediaQuery';
+import { useReplaceMediaImage, useUpdateMediaMetadata } from '../../query/mediaQuery';
 
 const aspectPresets = Object.freeze([
 	{ label: 'Original', value: 'original' },
@@ -48,9 +42,7 @@ export default function MediaImageEditor({ asset }) {
 	const [imageChanged, setImageChanged] = useState(false);
 	const [message, setMessage] = useState('');
 
-	const source = `/api/admin/media/${asset.id}/files/original?v=${encodeURIComponent(
-		asset.updated_at ?? '',
-	)}`;
+	const source = `/api/admin/media/${asset.id}/files/original?v=${encodeURIComponent(asset.updated_at ?? '')}`;
 
 	const aspect = useMemo(() => {
 		if (aspectPreset !== 'original') {
@@ -58,9 +50,7 @@ export default function MediaImageEditor({ asset }) {
 		}
 
 		const quarterTurn = normalizeRotation(rotation) % 180 !== 0;
-		return quarterTurn
-			? asset.height / asset.width
-			: asset.width / asset.height;
+		return quarterTurn ? asset.height / asset.width : asset.width / asset.height;
 	}, [aspectPreset, asset.height, asset.width, rotation]);
 
 	const saving = replaceImage.isPending || updateMetadata.isPending;
@@ -239,9 +229,7 @@ export default function MediaImageEditor({ asset }) {
 						</div>
 
 						{(flipHorizontal || flipVertical) && (
-							<p className="text-xs text-muted-foreground">
-								Flip is applied to the cropped result when you save.
-							</p>
+							<p className="text-xs text-muted-foreground">Flip is applied to the cropped result when you save.</p>
 						)}
 					</div>
 				</section>
@@ -252,7 +240,9 @@ export default function MediaImageEditor({ asset }) {
 						<dl className="mt-3 grid gap-2 text-sm">
 							<div className="flex justify-between gap-4">
 								<dt className="text-muted-foreground">Dimensions</dt>
-								<dd>{asset.width} × {asset.height}</dd>
+								<dd>
+									{asset.width} × {asset.height}
+								</dd>
 							</div>
 							<div className="flex justify-between gap-4">
 								<dt className="text-muted-foreground">Type</dt>
@@ -321,28 +311,22 @@ export default function MediaImageEditor({ asset }) {
 						</p>
 					)}
 
-					{message && <p role="alert" className="text-sm">{message}</p>}
+					{message && (
+						<p role="alert" className="text-sm">
+							{message}
+						</p>
+					)}
 				</aside>
 			</div>
 
 			<AdminEditorDrawerFooter>
-				<button
-					className="rounded-md border px-4 py-2 text-sm"
-					disabled={saving}
-					type="button"
-					onClick={closeEditor}
-				>
+				<button className="rounded-md border px-4 py-2 text-sm" disabled={saving} type="button" onClick={closeEditor}>
 					Cancel
 				</button>
-				<button
-					className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground"
-					disabled={saving}
-					type="submit"
-				>
+				<button className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground" disabled={saving} type="submit">
 					{saving ? 'Saving…' : 'Save changes'}
 				</button>
 			</AdminEditorDrawerFooter>
 		</form>
 	);
 }
-

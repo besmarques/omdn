@@ -4,10 +4,7 @@ async function availableSlug(connection, locale, requestedSlug) {
 	for (let suffix = 1; suffix <= 1000; suffix += 1) {
 		const marker = suffix === 1 ? '' : `-${suffix}`;
 		const candidate = `${requestedSlug.slice(0, 200 - marker.length)}${marker}`;
-		const [[existing]] = await connection.execute(
-			`SELECT id FROM route_slugs WHERE locale = ? AND slug = ? LIMIT 1`,
-			[locale, candidate],
-		);
+		const [[existing]] = await connection.execute(`SELECT id FROM route_slugs WHERE locale = ? AND slug = ? LIMIT 1`, [locale, candidate]);
 		if (!existing) return candidate;
 	}
 
@@ -178,10 +175,10 @@ export default function createEditPostRepository(db) {
 				 WHERE revision_id = ?`,
 				[revisionResult.insertId, source.current_revision_id],
 			);
-			await connection.execute(
-				`INSERT INTO post_revision_heads (post_id, current_revision_id) VALUES (?, ?)`,
-				[postResult.insertId, revisionResult.insertId],
-			);
+			await connection.execute(`INSERT INTO post_revision_heads (post_id, current_revision_id) VALUES (?, ?)`, [
+				postResult.insertId,
+				revisionResult.insertId,
+			]);
 			await connection.execute(
 				`INSERT INTO route_slugs (resource_type, resource_id, locale, slug, kind)
 				 VALUES ('post', ?, ?, ?, 'canonical')`,

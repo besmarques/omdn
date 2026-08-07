@@ -40,13 +40,17 @@ export function meta({ loaderData }) {
 	const { canonicalUrl: url, recipe } = loaderData;
 	const title = recipe.seo.title || `${recipe.title} | O Melhor do Natal`;
 	const description = recipe.seo.description || recipe.description;
-	const images = [recipe.media.featured, ...recipe.media.gallery].filter(Boolean).map((image) => new URL(image.variants.at(-1).url, url).href);
+	const images = [recipe.media.featured, ...recipe.media.gallery]
+		.filter(Boolean)
+		.map((image) => new URL(image.variants.at(-1).url, url).href);
 	return [
 		{ title },
 		{ name: 'description', content: description },
 		{ tagName: 'link', rel: 'canonical', href: url },
 		...loaderData.alternates.map(({ href, locale }) => ({ tagName: 'link', rel: 'alternate', hrefLang: locale, href })),
-		...(loaderData.defaultAlternate ? [{ tagName: 'link', rel: 'alternate', hrefLang: 'x-default', href: loaderData.defaultAlternate }] : []),
+		...(loaderData.defaultAlternate
+			? [{ tagName: 'link', rel: 'alternate', hrefLang: 'x-default', href: loaderData.defaultAlternate }]
+			: []),
 		{ property: 'og:type', content: 'article' },
 		{ property: 'og:title', content: title },
 		{ property: 'og:description', content: description },
@@ -68,18 +72,20 @@ export default function RecipeRoute({ loaderData }) {
 	return (
 		<>
 			<ContentLanguageSwitcher currentLocale={loaderData.language.locale} items={loaderData.alternates} />
-			<PageRenderer page={{
-				content: source,
-				media: recipe.media,
-				presentation: {
-					footer: { type: presentation.footer },
-					header: { type: presentation.header },
-					layout: presentation.layout,
-					sidebar: presentation.regions.sidebar ?? [],
-					template: presentation.template,
-				},
-				structuredData: false,
-			}} />
+			<PageRenderer
+				page={{
+					content: source,
+					media: recipe.media,
+					presentation: {
+						footer: { type: presentation.footer },
+						header: { type: presentation.header },
+						layout: presentation.layout,
+						sidebar: presentation.regions.sidebar ?? [],
+						template: presentation.template,
+					},
+					structuredData: false,
+				}}
+			/>
 		</>
 	);
 }

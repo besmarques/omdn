@@ -3,9 +3,7 @@ import { redirect } from 'react-router';
 import { principalContext } from '#framework/contexts';
 
 export function loader({ context }) {
-	const { permissions } = context.get(
-		principalContext,
-	);
+	const { permissions } = context.get(principalContext);
 
 	if (permissions.includes('settings.manage')) {
 		throw redirect('/admin/settings/languages');

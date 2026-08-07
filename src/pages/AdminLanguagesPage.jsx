@@ -1,16 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import {
-	NativeSelect,
-	NativeSelectOption,
-} from '../components/ui/native-select';
+import { NativeSelect, NativeSelectOption } from '../components/ui/native-select';
 import { useBackofficeTranslation } from '../i18n/BackofficeI18n';
-import {
-	useContentLanguages,
-	useUpdateContentLanguages,
-} from '../query/contentLanguageQuery';
+import { useContentLanguages, useUpdateContentLanguages } from '../query/contentLanguageQuery';
 
 function emptyLanguage() {
 	return {
@@ -25,38 +19,59 @@ function emptyLanguage() {
 	};
 }
 
+function editableLanguage(language) {
+	return {
+		active: Boolean(language.active),
+		label: language.label ?? '',
+		locale: language.locale ?? '',
+		nativeName: language.nativeName ?? '',
+		routes: {
+			article: language.routes?.article ?? '',
+			recipe: language.routes?.recipe ?? '',
+		},
+	};
+}
+
+function languageDraft(data) {
+	return {
+		defaultLocale: data?.defaultLocale ?? '',
+		languages: data?.languages?.map(editableLanguage) ?? [],
+	};
+}
+
 export default function AdminLanguagesPage() {
 	const t = useBackofficeTranslation();
 	const query = useContentLanguages();
 	const mutation = useUpdateContentLanguages();
-	const [languages, setLanguages] = useState([]);
-	const [defaultLocale, setDefaultLocale] = useState('');
+	const serverDraft = useMemo(() => languageDraft(query.data), [query.data]);
+	const [draft, setDraft] = useState(null);
 	const [message, setMessage] = useState('');
+	const languages = draft?.languages ?? serverDraft.languages;
+	const defaultLocale = draft?.defaultLocale ?? serverDraft.defaultLocale;
 
-	useEffect(() => {
-		if (!query.data) return;
-		setLanguages(
-			query.data.languages.map(({ default: _default, sortOrder: _sortOrder, ...language }) => ({
-				...language,
-				routes: {
-					article: language.routes?.article ?? '',
-					recipe: language.routes?.recipe ?? '',
-				},
-			})),
-		);
-		setDefaultLocale(query.data.defaultLocale);
-	}, [query.data]);
+	const activeLanguages = useMemo(() => languages.filter((language) => language.active && language.locale), [languages]);
 
-	const activeLanguages = useMemo(
-		() => languages.filter((language) => language.active && language.locale),
-		[languages],
-	);
+	function updateDraft(update) {
+		setDraft((current) => update(current ?? serverDraft));
+	}
+
+	function setLanguages(update) {
+		updateDraft((current) => ({
+			...current,
+			languages: typeof update === 'function' ? update(current.languages) : update,
+		}));
+	}
+
+	function setDefaultLocale(value) {
+		updateDraft((current) => ({
+			...current,
+			defaultLocale: value,
+		}));
+	}
 
 	function updateLanguage(index, field, value) {
 		setLanguages((current) =>
-			current.map((language, languageIndex) =>
-				languageIndex === index ? { ...language, [field]: value } : language,
-			),
+			current.map((language, languageIndex) => (languageIndex === index ? { ...language, [field]: value } : language)),
 		);
 	}
 
@@ -65,12 +80,12 @@ export default function AdminLanguagesPage() {
 			current.map((language, languageIndex) =>
 				languageIndex === index
 					? {
-						...language,
-						routes: {
-							...language.routes,
-							[contentType]: value.toLowerCase(),
-						},
-					}
+							...language,
+							routes: {
+								...language.routes,
+								[contentType]: value.toLowerCase(),
+							},
+						}
 					: language,
 			),
 		);
@@ -80,11 +95,21 @@ export default function AdminLanguagesPage() {
 		event.preventDefault();
 		setMessage('');
 		const result = await mutation.mutateAsync({ defaultLocale, languages });
-		setMessage(result.ok ? t('languages.saved') : result.body?.message ?? t('languages.unableToSave'));
+		setMessage(result.ok ? t('languages.saved') : (result.body?.message ?? t('languages.unableToSave')));
 	}
 
-	if (query.isPending) return <main className="p-6"><p>{t('languages.loading')}</p></main>;
-	if (query.error) return <main className="p-6"><p role="alert">{query.error.message}</p></main>;
+	if (query.isPending)
+		return (
+			<main className="p-6">
+				<p>{t('languages.loading')}</p>
+			</main>
+		);
+	if (query.error)
+		return (
+			<main className="p-6">
+				<p role="alert">{query.error.message}</p>
+			</main>
+		);
 
 	return (
 		<main className="mx-auto max-w-5xl p-6">
@@ -95,11 +120,7 @@ export default function AdminLanguagesPage() {
 				<section className="grid gap-3 rounded-lg border p-4">
 					<label className="grid gap-2 text-sm font-medium" htmlFor="defaultLocale">
 						{t('languages.default')}
-						<NativeSelect
-							id="defaultLocale"
-							value={defaultLocale}
-							onChange={(event) => setDefaultLocale(event.target.value)}
-						>
+						<NativeSelect id="defaultLocale" value={defaultLocale} onChange={(event) => setDefaultLocale(event.target.value)}>
 							{activeLanguages.map((language) => (
 								<NativeSelectOption key={language.locale} value={language.locale}>
 									{language.nativeName || language.label} ({language.locale})
@@ -127,7 +148,7 @@ export default function AdminLanguagesPage() {
 										<Input
 											value={language.locale}
 											placeholder="en"
-											disabled={Boolean(query.data.languages.some((saved) => saved.locale === language.locale))}
+											disabled={Boolean(query.data?.languages?.some((saved) => saved.locale === language.locale))}
 											onChange={(event) => updateLanguage(index, 'locale', event.target.value.toLowerCase())}
 										/>
 									</label>
@@ -183,7 +204,11 @@ export default function AdminLanguagesPage() {
 					<Button disabled={mutation.isPending || !defaultLocale} type="submit">
 						{mutation.isPending ? t('common.saving') : t('common.save')}
 					</Button>
-					{message && <p role="status" className="text-sm">{message}</p>}
+					{message && (
+						<p role="status" className="text-sm">
+							{message}
+						</p>
+					)}
 				</div>
 			</form>
 		</main>

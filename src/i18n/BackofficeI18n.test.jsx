@@ -1,11 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import {
-	BackofficeI18nProvider,
-	normalizeBackofficeLocale,
-	useBackofficeI18n,
-} from './BackofficeI18n';
+import { BackofficeI18nProvider, normalizeBackofficeLocale, useBackofficeI18n } from './BackofficeI18n';
 
 function Example() {
 	const { locale, t } = useBackofficeI18n();

@@ -1,8 +1,5 @@
 export default function createProfileRepository(db) {
-	async function updateProfile(
-		userId,
-		{ backofficeLocale, displayName },
-	) {
+	async function updateProfile(userId, { backofficeLocale, displayName }) {
 		const connection = await db.getConnection();
 
 		try {
@@ -15,11 +12,7 @@ export default function createProfileRepository(db) {
 					backoffice_locale = ?
 				WHERE id = ?
 					AND status = 'active'`,
-				[
-					displayName,
-					backofficeLocale,
-					userId,
-				],
+				[displayName, backofficeLocale, userId],
 			);
 
 			await connection.execute(

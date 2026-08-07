@@ -16,33 +16,17 @@ export default function createAccountRoutes({
 }) {
 	const router = express.Router();
 
-	const passwordChangeRateLimiter =
-		createPasswordChangeRateLimiter(
-			createRateLimitStore,
-		);
+	const passwordChangeRateLimiter = createPasswordChangeRateLimiter(createRateLimitStore);
 
-	const accountDeletionRateLimiters =
-		createAccountDeletionRateLimiters(
-			createRateLimitStore,
-		);
+	const accountDeletionRateLimiters = createAccountDeletionRateLimiters(createRateLimitStore);
 
 	router.get('/me', getCurrentAccountController);
 
 	router.put('/profile', profileController);
 
-	router.post(
-		'/password/change',
-		changePasswordAudit,
-		passwordChangeRateLimiter,
-		changePasswordController,
-	);
+	router.post('/password/change', changePasswordAudit, passwordChangeRateLimiter, changePasswordController);
 
-	router.delete(
-		'/',
-		deleteAccountAudit,
-		...accountDeletionRateLimiters,
-		deleteAccountController,
-	);
+	router.delete('/', deleteAccountAudit, ...accountDeletionRateLimiters, deleteAccountController);
 
 	return router;
 }

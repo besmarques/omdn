@@ -38,17 +38,11 @@ describe('publication schedule repository', () => {
 
 		await expect(repository.publishNextDue()).resolves.toBe(true);
 
-		const postUpdate = connection.execute.mock.calls.find(([sql]) =>
-			sql.includes('UPDATE posts'),
-		);
+		const postUpdate = connection.execute.mock.calls.find(([sql]) => sql.includes('UPDATE posts'));
 
-		const outboxInsert = connection.execute.mock.calls.find(([sql]) =>
-			sql.includes('INSERT INTO domain_outbox'),
-		);
+		const outboxInsert = connection.execute.mock.calls.find(([sql]) => sql.includes('INSERT INTO domain_outbox'));
 
-		const contentEventInsert = connection.execute.mock.calls.find(([sql]) =>
-			sql.includes('INSERT INTO content_events'),
-		);
+		const contentEventInsert = connection.execute.mock.calls.find(([sql]) => sql.includes('INSERT INTO content_events'));
 
 		expect(postUpdate).toBeDefined();
 		expect(outboxInsert).toBeDefined();

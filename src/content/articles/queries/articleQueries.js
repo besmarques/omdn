@@ -38,8 +38,6 @@ export function useCreateArticleMutation() {
 	return useMutation({
 		mutationFn: createArticle,
 		onSuccess: (result) =>
-			result.ok && result.body?.data?.publication === 'publish'
-				? client.invalidateQueries({ queryKey: articleQueryKeys.all })
-				: undefined,
+			result.ok && result.body?.data?.publication === 'publish' ? client.invalidateQueries({ queryKey: articleQueryKeys.all }) : undefined,
 	});
 }

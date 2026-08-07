@@ -1,35 +1,13 @@
 import { data, redirect } from 'react-router';
 
 import { applicationServicesContext } from '#framework/contexts';
-import {
-	contentTypeRouteDefaults,
-	localizedContentTypePath,
-} from '#shared/contentLanguages.js';
+import { contentTypeRouteDefaults, localizedContentTypePath } from '#shared/contentLanguages.js';
 
-import HomeRoute, {
-	loader as homeLoader,
-	meta as homeMeta,
-} from './home';
-import ArticlesRoute, {
-	headers as articlesHeaders,
-	loader as articlesLoader,
-	meta as articlesMeta,
-} from './articles';
-import ArticleRoute, {
-	headers as articleHeaders,
-	loader as articleLoader,
-	meta as articleMeta,
-} from './article';
-import RecipesRoute, {
-	headers as recipesHeaders,
-	loader as recipesLoader,
-	meta as recipesMeta,
-} from './recipes';
-import RecipeRoute, {
-	headers as recipeHeaders,
-	loader as recipeLoader,
-	meta as recipeMeta,
-} from './recipe';
+import HomeRoute, { loader as homeLoader, meta as homeMeta } from './home';
+import ArticlesRoute, { headers as articlesHeaders, loader as articlesLoader, meta as articlesMeta } from './articles';
+import ArticleRoute, { headers as articleHeaders, loader as articleLoader, meta as articleMeta } from './article';
+import RecipesRoute, { headers as recipesHeaders, loader as recipesLoader, meta as recipesMeta } from './recipes';
+import RecipeRoute, { headers as recipeHeaders, loader as recipeLoader, meta as recipeMeta } from './recipe';
 import NotFoundRoute from './not-found';
 
 const routeModules = Object.freeze({
@@ -127,8 +105,8 @@ export async function loader({ context, request }) {
 	if (!currentLanguage) return notFound();
 
 	const requestedCollection = remaining[0];
-	let contentType = Object.entries(currentLanguage.routes ?? {})
-		.find(([, routeSegment]) => routeSegment === requestedCollection)?.[0] ?? null;
+	let contentType =
+		Object.entries(currentLanguage.routes ?? {}).find(([, routeSegment]) => routeSegment === requestedCollection)?.[0] ?? null;
 
 	if (!contentType) {
 		contentType = contentTypeForSegment(config, requestedCollection, {

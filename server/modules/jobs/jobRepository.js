@@ -60,10 +60,7 @@ export default function createJobRepository(db) {
 	}
 
 	async function attachNotification(jobId, notificationId) {
-		await db.execute(
-			`UPDATE background_jobs SET notification_id = ? WHERE id = ?`,
-			[notificationId, jobId],
-		);
+		await db.execute(`UPDATE background_jobs SET notification_id = ? WHERE id = ?`, [notificationId, jobId]);
 	}
 
 	async function claimNext(workerId, staleLockMs) {

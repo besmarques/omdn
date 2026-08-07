@@ -261,10 +261,7 @@ export default function createMediaRepository(db) {
 
 	async function findFile(id, variantName) {
 		if (variantName === 'original') {
-			const [[asset]] = await db.execute(
-				`SELECT storage_key, mime_type FROM media_assets WHERE id = ? AND status = 'ready'`,
-				[id],
-			);
+			const [[asset]] = await db.execute(`SELECT storage_key, mime_type FROM media_assets WHERE id = ? AND status = 'ready'`, [id]);
 			return asset ?? null;
 		}
 		const [[variant]] = await db.execute(

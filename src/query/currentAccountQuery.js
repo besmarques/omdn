@@ -1,24 +1,10 @@
-import {
-	queryOptions,
-	useMutation,
-	useQuery,
-	useQueryClient,
-} from '@tanstack/react-query';
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import {
-	getCurrentAccount,
-	updateCurrentAccountProfile,
-} from '../api/authApi';
+import { getCurrentAccount, updateCurrentAccountProfile } from '../api/authApi';
 
-const supportedBackofficeLocales = new Set([
-	'en',
-	'pt',
-]);
+const supportedBackofficeLocales = new Set(['en', 'pt']);
 
-export const currentAccountQueryKey = Object.freeze([
-	'account',
-	'current',
-]);
+export const currentAccountQueryKey = Object.freeze(['account', 'current']);
 
 export const unauthenticatedAccount = Object.freeze({
 	authenticated: false,
@@ -26,35 +12,20 @@ export const unauthenticatedAccount = Object.freeze({
 });
 
 export function normalizeCurrentAccount(account) {
-	if (
-		!account?.user ||
-		!Array.isArray(account.roles) ||
-		!Array.isArray(account.permissions)
-	) {
-		throw new Error(
-			'The server returned an invalid current account',
-		);
+	if (!account?.user || !Array.isArray(account.roles) || !Array.isArray(account.permissions)) {
+		throw new Error('The server returned an invalid current account');
 	}
 
-	const backofficeLocale =
-		supportedBackofficeLocales.has(
-			account.backofficeLocale,
-		)
-			? account.backofficeLocale
-			: 'en';
+	const backofficeLocale = supportedBackofficeLocales.has(account.backofficeLocale) ? account.backofficeLocale : 'en';
 
 	return Object.freeze({
 		authenticated: true,
 		backofficeLocale,
-		permissions: Object.freeze([
-			...account.permissions,
-		]),
+		permissions: Object.freeze([...account.permissions]),
 		roles: Object.freeze([...account.roles]),
 		user: Object.freeze({
 			...account.user,
-			displayName:
-				account.user.displayName ??
-				account.user.display_name,
+			displayName: account.user.displayName ?? account.user.display_name,
 		}),
 	});
 }
@@ -67,10 +38,7 @@ async function fetchCurrentAccount() {
 	}
 
 	if (!result.ok) {
-		throw new Error(
-			result.body?.message ??
-				'Unable to load the current account',
-		);
+		throw new Error(result.body?.message ?? 'Unable to load the current account');
 	}
 
 	return normalizeCurrentAccount(result.body?.data);
@@ -105,12 +73,7 @@ export function useUpdateCurrentAccountProfile() {
 				return;
 			}
 
-			queryClient.setQueryData(
-				currentAccountQueryKey,
-				normalizeCurrentAccount(
-					result.body?.data,
-				),
-			);
+			queryClient.setQueryData(currentAccountQueryKey, normalizeCurrentAccount(result.body?.data));
 		},
 	});
 }

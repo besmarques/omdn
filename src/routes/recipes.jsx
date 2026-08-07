@@ -81,26 +81,55 @@ export default function RecipesRoute({ loaderData }) {
 				<h1 className="text-4xl font-bold">Receitas de Natal</h1>
 				<p>{archive.archiveSeo?.description || fallbackArchiveDescription}</p>
 			</header>
-			{items.length === 0 ? <p>Ainda não existem receitas publicadas.</p> : (
+			{items.length === 0 ? (
+				<p>Ainda não existem receitas publicadas.</p>
+			) : (
 				<ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
 					{items.map((recipe) => (
-						<li key={recipe.id}><article>
-							<h2 className="text-2xl font-semibold">
-								<Link to={localizedContentTypePath(loaderData.language, 'recipe', recipe.slug)}>{recipe.title}</Link>
-							</h2>
-							<p>{recipe.excerpt || recipe.description}</p><p>Por {recipe.author.displayName}</p>
-						</article></li>
+						<li key={recipe.id}>
+							<article>
+								<h2 className="text-2xl font-semibold">
+									<Link to={localizedContentTypePath(loaderData.language, 'recipe', recipe.slug)}>{recipe.title}</Link>
+								</h2>
+								<p>{recipe.excerpt || recipe.description}</p>
+								<p>Por {recipe.author.displayName}</p>
+							</article>
+						</li>
 					))}
 				</ul>
 			)}
 			{totalPages > 1 && (
-				<nav aria-label="Paginação das receitas" className="mt-10"><ul className="flex flex-wrap gap-3">
-					{page > 1 && <li><Link rel="prev" to={archivePath(page - 1, loaderData.language)}>Anterior</Link></li>}
-					{paginationItems(page, totalPages).map((item, index) => item === 'ellipsis'
-						? <li aria-hidden="true" key={`ellipsis-${index}`}>…</li>
-						: <li key={item}><Link aria-current={item === page ? 'page' : undefined} to={archivePath(item, loaderData.language)}>{item}</Link></li>)}
-					{page < totalPages && <li><Link rel="next" to={archivePath(page + 1, loaderData.language)}>Seguinte</Link></li>}
-				</ul></nav>
+				<nav aria-label="Paginação das receitas" className="mt-10">
+					<ul className="flex flex-wrap gap-3">
+						{page > 1 && (
+							<li>
+								<Link rel="prev" to={archivePath(page - 1, loaderData.language)}>
+									Anterior
+								</Link>
+							</li>
+						)}
+						{paginationItems(page, totalPages).map((item, index) =>
+							item === 'ellipsis' ? (
+								<li aria-hidden="true" key={`ellipsis-${index}`}>
+									…
+								</li>
+							) : (
+								<li key={item}>
+									<Link aria-current={item === page ? 'page' : undefined} to={archivePath(item, loaderData.language)}>
+										{item}
+									</Link>
+								</li>
+							),
+						)}
+						{page < totalPages && (
+							<li>
+								<Link rel="next" to={archivePath(page + 1, loaderData.language)}>
+									Seguinte
+								</Link>
+							</li>
+						)}
+					</ul>
+				</nav>
 			)}
 		</main>
 	);

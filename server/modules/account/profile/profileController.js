@@ -15,16 +15,12 @@ export default function createProfileController(repository) {
 			return res.status(400).json({
 				status: false,
 				message: 'Invalid profile data',
-				errors:
-					validation.error.flatten().fieldErrors,
+				errors: validation.error.flatten().fieldErrors,
 			});
 		}
 
 		try {
-			const record = await repository.updateProfile(
-				req.auth.user.id,
-				validation.data,
-			);
+			const record = await repository.updateProfile(req.auth.user.id, validation.data);
 
 			if (!record) {
 				return res.status(404).json({
@@ -33,10 +29,7 @@ export default function createProfileController(repository) {
 				});
 			}
 
-			const {
-				backoffice_locale: backofficeLocale,
-				...user
-			} = record;
+			const { backoffice_locale: backofficeLocale, ...user } = record;
 
 			return res.json({
 				status: true,

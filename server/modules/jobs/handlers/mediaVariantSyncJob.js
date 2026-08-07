@@ -4,9 +4,7 @@ export default function createMediaVariantSyncJob(mediaService) {
 	return {
 		async process(job) {
 			const state = {
-				failedAssetIds: Array.isArray(job.state.failedAssetIds)
-					? job.state.failedAssetIds
-					: [],
+				failedAssetIds: Array.isArray(job.state.failedAssetIds) ? job.state.failedAssetIds : [],
 				failedCount: Number(job.state.failedCount ?? 0),
 				generatedVariants: Number(job.state.generatedVariants ?? 0),
 				lastAssetId: Number(job.state.lastAssetId ?? 0),
@@ -23,27 +21,17 @@ export default function createMediaVariantSyncJob(mediaService) {
 			});
 
 			const nextState = {
-				failedAssetIds: [
-					...state.failedAssetIds,
-					...batch.failedAssetIds,
-				].slice(-100),
+				failedAssetIds: [...state.failedAssetIds, ...batch.failedAssetIds].slice(-100),
 				failedCount: state.failedCount + batch.failedCount,
-				generatedVariants:
-					state.generatedVariants + batch.generatedVariants,
+				generatedVariants: state.generatedVariants + batch.generatedVariants,
 				lastAssetId: batch.lastAssetId,
 				processed: state.processed + batch.assetsProcessed,
-				removedVariants:
-					state.removedVariants + batch.removedVariants,
+				removedVariants: state.removedVariants + batch.removedVariants,
 			};
 
-			const total = Number(
-				job.progressTotal ?? job.payload.totalAssets ?? 0,
-			);
+			const total = Number(job.progressTotal ?? job.payload.totalAssets ?? 0);
 			const done = batch.done;
-			const status =
-				done && nextState.failedCount > 0
-					? 'completed_with_errors'
-					: 'completed';
+			const status = done && nextState.failedCount > 0 ? 'completed_with_errors' : 'completed';
 
 			return {
 				done,
@@ -63,12 +51,8 @@ export default function createMediaVariantSyncJob(mediaService) {
 								total,
 							},
 							reopen: true,
-							severity:
-								nextState.failedCount > 0 ? 'warning' : 'success',
-							title:
-								nextState.failedCount > 0
-									? 'Media regeneration completed with errors'
-									: 'Media regeneration complete',
+							severity: nextState.failedCount > 0 ? 'warning' : 'success',
+							title: nextState.failedCount > 0 ? 'Media regeneration completed with errors' : 'Media regeneration complete',
 						}
 					: {
 							message: `${nextState.processed} of ${total} image(s) processed.`,

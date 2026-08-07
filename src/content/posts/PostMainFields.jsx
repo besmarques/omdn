@@ -17,26 +17,13 @@ export default function PostMainFields({
 }) {
 	return (
 		<fieldset className="grid gap-4">
-			<legend className="text-2xl font-semibold">
-				Post
-			</legend>
+			<legend className="text-2xl font-semibold">Post</legend>
 
 			<FormField label="Title" name="title">
-				<Input
-					id="title"
-					name="title"
-					required
-					maxLength={200}
-					value={title}
-					onChange={onTitleChange}
-				/>
+				<Input id="title" name="title" required maxLength={200} value={title} onChange={onTitleChange} />
 			</FormField>
 
-			<FormField
-				label="Slug"
-				name="slug"
-				description="Generated from the title when left blank"
-			>
+			<FormField label="Slug" name="slug" description="Generated from the title when left blank">
 				<Input
 					id="slug"
 					name="slug"
@@ -50,28 +37,13 @@ export default function PostMainFields({
 
 			<p id="description-label">Description</p>
 
-			<input
-				name="description"
-				type="hidden"
-				value={description}
-			/>
+			<input name="description" type="hidden" value={description} />
 
-			<input
-				name="descriptionHtml"
-				type="hidden"
-				value={descriptionHtml}
-			/>
+			<input name="descriptionHtml" type="hidden" value={descriptionHtml} />
 
-			<PostDescriptionEditor
-				initialValue={descriptionHtml}
-				onChange={onDescriptionHtmlChange}
-			/>
+			<PostDescriptionEditor initialValue={descriptionHtml} onChange={onDescriptionHtmlChange} />
 
-			<FormField
-				label="Excerpt"
-				name="excerpt"
-				description="Defaults to the description when left blank"
-			>
+			<FormField label="Excerpt" name="excerpt" description="Defaults to the description when left blank">
 				<Textarea
 					id="excerpt"
 					name="excerpt"

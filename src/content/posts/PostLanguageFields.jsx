@@ -1,10 +1,7 @@
 import { useNavigate } from 'react-router';
 
 import { Button } from '../../components/ui/button';
-import {
-	NativeSelect,
-	NativeSelectOption,
-} from '../../components/ui/native-select';
+import { NativeSelect, NativeSelectOption } from '../../components/ui/native-select';
 import { useBackofficeTranslation } from '../../i18n/BackofficeI18n';
 import { useCreatePostTranslation } from '../../query/adminContentTypeQuery';
 
@@ -16,12 +13,7 @@ export function NewPostLanguageField({ languageConfig, locale, onLocaleChange })
 			<legend className="px-2 text-lg font-semibold">{t('post.language')}</legend>
 			<label className="grid gap-2 text-sm font-medium" htmlFor="locale">
 				{t('post.contentLanguage')}
-				<NativeSelect
-					id="locale"
-					name="locale"
-					value={locale}
-					onChange={onLocaleChange}
-				>
+				<NativeSelect id="locale" name="locale" value={locale} onChange={onLocaleChange}>
 					{languages.map((language) => (
 						<NativeSelectOption key={language.locale} value={language.locale}>
 							{language.nativeName} ({language.locale})
@@ -59,7 +51,9 @@ export function PostTranslationsField({ contentType, post }) {
 						return (
 							<div className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm" key={language.locale}>
 								<div>
-									<p className="font-medium">{language.nativeName} ({language.locale})</p>
+									<p className="font-medium">
+										{language.nativeName} ({language.locale})
+									</p>
 									<p className="text-muted-foreground">
 										{translation.trashed ? t('post.translationTrashed') : translation.status}
 										{language.active ? '' : ` · ${t('post.languageInactive')}`} · {translation.title}
@@ -80,7 +74,9 @@ export function PostTranslationsField({ contentType, post }) {
 					}
 					return (
 						<div className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm" key={language.locale}>
-							<span>{language.nativeName} ({language.locale}){language.active ? '' : ` · ${t('post.languageInactive')}`}</span>
+							<span>
+								{language.nativeName} ({language.locale}){language.active ? '' : ` · ${t('post.languageInactive')}`}
+							</span>
 							{language.active && (
 								<Button
 									disabled={mutation.isPending}
@@ -97,7 +93,9 @@ export function PostTranslationsField({ contentType, post }) {
 				})}
 			</div>
 			{mutation.data && !mutation.data.ok && (
-				<p className="text-sm text-destructive" role="alert">{mutation.data.body?.message ?? t('post.unableToCreateTranslation')}</p>
+				<p className="text-sm text-destructive" role="alert">
+					{mutation.data.body?.message ?? t('post.unableToCreateTranslation')}
+				</p>
 			)}
 		</fieldset>
 	);

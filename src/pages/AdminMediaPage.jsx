@@ -4,17 +4,9 @@ import { useState } from 'react';
 import { useAdminEditorDrawer } from '../components/admin/AdminEditorDrawer';
 import MediaImageEditor from '../components/media/MediaImageEditor';
 import { Button } from '../components/ui/button';
-import {
-	useBulkDeleteMedia,
-	useDeleteMedia,
-	useMedia,
-	useUploadMedia,
-} from '../query/mediaQuery';
+import { useBulkDeleteMedia, useDeleteMedia, useMedia, useUploadMedia } from '../query/mediaQuery';
 
-export default function AdminMediaPage({
-	canManageMedia = false,
-	initialMedia = [],
-}) {
+export default function AdminMediaPage({ canManageMedia = false, initialMedia = [] }) {
 	const { openEditor } = useAdminEditorDrawer();
 	const media = useMedia({
 		initialData: initialMedia,
@@ -33,12 +25,7 @@ export default function AdminMediaPage({
 		const form = new FormData(formElement);
 		const result = await upload.mutateAsync(form);
 
-		setMessage(
-			result.body?.message ??
-				(result.ok
-					? 'Image uploaded and variants generated'
-					: 'Unable to upload image'),
-		);
+		setMessage(result.body?.message ?? (result.ok ? 'Image uploaded and variants generated' : 'Unable to upload image'));
 
 		if (result.ok) {
 			formElement.reset();
@@ -64,36 +51,24 @@ export default function AdminMediaPage({
 
 		openEditor({
 			content: <MediaImageEditor asset={asset} />,
-			description:
-				'Crop, rotate, flip and edit the metadata for this media asset.',
+			description: 'Crop, rotate, flip and edit the metadata for this media asset.',
 			title: asset.original_filename,
 		});
 	}
 
 	async function removeOne(asset) {
 		if (asset.reference_count > 0) {
-			setMessage(
-				'This image is used by post revisions and cannot be deleted.',
-			);
+			setMessage('This image is used by post revisions and cannot be deleted.');
 			return;
 		}
 
-		if (
-			!globalThis.confirm(
-				`Delete ${asset.original_filename}? This cannot be undone.`,
-			)
-		) {
+		if (!globalThis.confirm(`Delete ${asset.original_filename}? This cannot be undone.`)) {
 			return;
 		}
 
 		const result = await deleteMedia.mutateAsync(asset.id);
 
-		setMessage(
-			result.body?.message ??
-				(result.ok
-					? 'Image deleted'
-					: 'Unable to delete image'),
-		);
+		setMessage(result.body?.message ?? (result.ok ? 'Image deleted' : 'Unable to delete image'));
 
 		if (result.ok) {
 			setSelected((current) => {
@@ -111,36 +86,18 @@ export default function AdminMediaPage({
 			return;
 		}
 
-		if (
-			!globalThis.confirm(
-				`Delete ${ids.length} selected image(s)? Images currently used by posts will be kept.`,
-			)
-		) {
+		if (!globalThis.confirm(`Delete ${ids.length} selected image(s)? Images currently used by posts will be kept.`)) {
 			return;
 		}
 
 		const result = await bulkDelete.mutateAsync(ids);
 
-		setMessage(
-			result.body?.message ??
-				(result.ok
-					? 'Selected images processed'
-					: 'Unable to delete selected images'),
-		);
+		setMessage(result.body?.message ?? (result.ok ? 'Selected images processed' : 'Unable to delete selected images'));
 
 		if (result.ok) {
-			const deletedIds = new Set(
-				result.body?.data?.deletedIds ?? [],
-			);
+			const deletedIds = new Set(result.body?.data?.deletedIds ?? []);
 
-			setSelected(
-				(current) =>
-					new Set(
-						[...current].filter(
-							(id) => !deletedIds.has(id),
-						),
-					),
-			);
+			setSelected((current) => new Set([...current].filter((id) => !deletedIds.has(id))));
 		}
 	}
 
@@ -154,32 +111,19 @@ export default function AdminMediaPage({
 	}
 
 	const assets = media.data ?? [];
-	const allSelected =
-		assets.length > 0 &&
-		assets.every(({ id }) => selected.has(id));
+	const allSelected = assets.length > 0 && assets.every(({ id }) => selected.has(id));
 
 	return (
 		<main className="grid gap-8 p-6">
 			<div>
 				<h1 className="text-4xl font-bold">Media Library</h1>
-				<p className="mt-2 text-sm text-muted-foreground">
-					Upload, edit and manage reusable images.
-				</p>
+				<p className="mt-2 text-sm text-muted-foreground">Upload, edit and manage reusable images.</p>
 			</div>
 
-			<form
-				className="grid max-w-xl gap-3"
-				encType="multipart/form-data"
-				onSubmit={submit}
-			>
+			<form className="grid max-w-xl gap-3" encType="multipart/form-data" onSubmit={submit}>
 				<label>
 					Image
-					<input
-						accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-						name="image"
-						required
-						type="file"
-					/>
+					<input accept=".jpg,.jpeg,.png,image/jpeg,image/png" name="image" required type="file" />
 				</label>
 
 				<label>
@@ -196,67 +140,29 @@ export default function AdminMediaPage({
 
 			{canManageMedia && assets.length > 0 && (
 				<div className="flex flex-wrap items-center gap-3 border-y py-3">
-					<button
-						type="button"
-						onClick={() =>
-							setSelected(
-								allSelected
-									? new Set()
-									: new Set(
-											assets.map(({ id }) => id),
-										),
-							) 
-						}
-					>
+					<button type="button" onClick={() => setSelected(allSelected ? new Set() : new Set(assets.map(({ id }) => id)))}>
 						{allSelected ? 'Clear selection' : 'Select all'}
 					</button>
 
-					<span className="text-sm text-muted-foreground">
-						{selected.size} selected
-					</span>
+					<span className="text-sm text-muted-foreground">{selected.size} selected</span>
 
-					<button
-						disabled={
-							selected.size === 0 ||
-							bulkDelete.isPending
-						}
-						type="button"
-						onClick={removeSelected}
-					>
-						{bulkDelete.isPending
-							? 'Deleting…'
-							: 'Delete selected'}
+					<button disabled={selected.size === 0 || bulkDelete.isPending} type="button" onClick={removeSelected}>
+						{bulkDelete.isPending ? 'Deleting…' : 'Delete selected'}
 					</button>
 				</div>
 			)}
 
-			<section
-				aria-label="Images"
-				className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
-			>
+			<section aria-label="Images" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
 				{assets.map((asset) => {
-					const thumbnail = asset.has_thumbnail
-						? 'thumbnail'
-						: 'original';
-					const version = encodeURIComponent(
-						asset.updated_at ?? '',
-					);
+					const thumbnail = asset.has_thumbnail ? 'thumbnail' : 'original';
+					const version = encodeURIComponent(asset.updated_at ?? '');
 
 					return (
-						<article
-							className="group relative overflow-hidden rounded-md border bg-background"
-							key={asset.id}
-						>
+						<article className="group relative overflow-hidden rounded-md border bg-background" key={asset.id}>
 							{canManageMedia && (
 								<label className="absolute left-2 top-2 z-10 flex size-8 cursor-pointer items-center justify-center rounded-md bg-background/90 shadow-sm backdrop-blur">
-									<span className="sr-only">
-										Select {asset.original_filename}
-									</span>
-									<input
-										checked={selected.has(asset.id)}
-										type="checkbox"
-										onChange={() => toggleSelected(asset.id)}
-									/>
+									<span className="sr-only">Select {asset.original_filename}</span>
+									<input checked={selected.has(asset.id)} type="checkbox" onChange={() => toggleSelected(asset.id)} />
 								</label>
 							)}
 
@@ -277,16 +183,9 @@ export default function AdminMediaPage({
 									<Button
 										aria-label={`Delete ${asset.original_filename}`}
 										className="size-8 shadow-sm"
-										disabled={
-											deleteMedia.isPending ||
-											asset.reference_count > 0
-										}
+										disabled={deleteMedia.isPending || asset.reference_count > 0}
 										size="icon"
-										title={
-											asset.reference_count > 0
-												? 'This image is used by post revisions'
-												: 'Delete image'
-										}
+										title={asset.reference_count > 0 ? 'This image is used by post revisions' : 'Delete image'}
 										type="button"
 										variant="destructive"
 										onClick={() => removeOne(asset)}
@@ -312,9 +211,7 @@ export default function AdminMediaPage({
 					);
 				})}
 
-				{assets.length === 0 && (
-					<p>No images uploaded yet.</p>
-				)}
+				{assets.length === 0 && <p>No images uploaded yet.</p>}
 			</section>
 		</main>
 	);

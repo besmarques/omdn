@@ -1,27 +1,11 @@
-import {
-	useMutation,
-	useQuery,
-	useQueryClient,
-} from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import {
-	createAdminRole,
-	createAdminUser,
-	getAdminRoles,
-	getAdminUsers,
-	updateAdminRole,
-	updateAdminUser,
-} from '../api/adminAccessApi';
+import { createAdminRole, createAdminUser, getAdminRoles, getAdminUsers, updateAdminRole, updateAdminUser } from '../api/adminAccessApi';
 
 export const adminUsersKey = ['admin', 'users'];
 export const adminRolesKey = ['admin', 'roles'];
 
-function createDirectoryQuery(
-	queryKey,
-	queryFn,
-	fallback,
-	options = {},
-) {
+function useDirectoryQuery(queryKey, queryFn, fallback, options = {}) {
 	return useQuery({
 		...options,
 		meta: {
@@ -32,9 +16,7 @@ function createDirectoryQuery(
 			const result = await queryFn();
 
 			if (!result.ok) {
-				throw new Error(
-					result.body?.message ?? fallback,
-				);
+				throw new Error(result.body?.message ?? fallback);
 			}
 
 			return result.body.data;
@@ -45,21 +27,11 @@ function createDirectoryQuery(
 }
 
 export function useAdminUsers(options = {}) {
-	return createDirectoryQuery(
-		adminUsersKey,
-		getAdminUsers,
-		'Unable to load users',
-		options,
-	);
+	return useDirectoryQuery(adminUsersKey, getAdminUsers, 'Unable to load users', options);
 }
 
 export function useAdminRoles(options = {}) {
-	return createDirectoryQuery(
-		adminRolesKey,
-		getAdminRoles,
-		'Unable to load roles',
-		options,
-	);
+	return useDirectoryQuery(adminRolesKey, getAdminRoles, 'Unable to load roles', options);
 }
 
 function useDirectoryMutation(mutationFn, queryKey) {
@@ -69,39 +41,24 @@ function useDirectoryMutation(mutationFn, queryKey) {
 		mutationFn,
 		onSuccess: (result) => {
 			if (result.ok) {
-				queryClient.setQueryData(
-					queryKey,
-					result.body.data,
-				);
+				queryClient.setQueryData(queryKey, result.body.data);
 			}
 		},
 	});
 }
 
 export function useCreateAdminUser() {
-	return useDirectoryMutation(
-		createAdminUser,
-		adminUsersKey,
-	);
+	return useDirectoryMutation(createAdminUser, adminUsersKey);
 }
 
 export function useUpdateAdminUser() {
-	return useDirectoryMutation(
-		updateAdminUser,
-		adminUsersKey,
-	);
+	return useDirectoryMutation(updateAdminUser, adminUsersKey);
 }
 
 export function useCreateAdminRole() {
-	return useDirectoryMutation(
-		createAdminRole,
-		adminRolesKey,
-	);
+	return useDirectoryMutation(createAdminRole, adminRolesKey);
 }
 
 export function useUpdateAdminRole() {
-	return useDirectoryMutation(
-		updateAdminRole,
-		adminRolesKey,
-	);
+	return useDirectoryMutation(updateAdminRole, adminRolesKey);
 }

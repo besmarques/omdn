@@ -80,10 +80,7 @@ describe('media service', () => {
 			filename: 'São João FINAL!!.png',
 			title: 'Title',
 		});
-		expect(repository.updateMetadata).toHaveBeenCalledWith(
-			4,
-			expect.objectContaining({ filename: 'sao-joao-final.jpg' }),
-		);
+		expect(repository.updateMetadata).toHaveBeenCalledWith(4, expect.objectContaining({ filename: 'sao-joao-final.jpg' }));
 		expect(result.original_filename).toBe('sao-joao-final.jpg');
 	});
 
@@ -163,9 +160,9 @@ describe('media service', () => {
 			.toBuffer();
 		const repository = {
 			deleteVariantNames: vi.fn().mockResolvedValue(1),
-			listReadyAssetsForVariantSync: vi.fn().mockResolvedValue([
-				{ extension: 'jpg', id: 11, mimeType: 'image/jpeg', storageKey: '2026/08/uuid/original.jpg' },
-			]),
+			listReadyAssetsForVariantSync: vi
+				.fn()
+				.mockResolvedValue([{ extension: 'jpg', id: 11, mimeType: 'image/jpeg', storageKey: '2026/08/uuid/original.jpg' }]),
 			upsertVariant: vi.fn(),
 		};
 		const storage = {
@@ -186,5 +183,4 @@ describe('media service', () => {
 		expect(storage.delete).toHaveBeenCalledWith('2026/08/uuid/legacy.jpg');
 		expect(result).toMatchObject({ assetsProcessed: 1, done: true, lastAssetId: 11 });
 	});
-
 });

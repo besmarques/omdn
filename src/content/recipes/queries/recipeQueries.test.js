@@ -1,11 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-	createRecipeMutationOptions,
-	recipeArchiveQueryOptions,
-	recipeDetailQueryOptions,
-	recipeQueryKeys,
-} from './recipeQueries';
+import { createRecipeMutationOptions, recipeArchiveQueryOptions, recipeDetailQueryOptions, recipeQueryKeys } from './recipeQueries';
 
 describe('recipe queries', () => {
 	const language = {
@@ -34,13 +29,9 @@ describe('recipe queries', () => {
 			'biscuits',
 		]);
 
-		expect(recipeArchiveQueryOptions(language, 2).queryKey).toEqual(
-			recipeQueryKeys.archive(language, 2),
-		);
+		expect(recipeArchiveQueryOptions(language, 2).queryKey).toEqual(recipeQueryKeys.archive(language, 2));
 
-		expect(recipeDetailQueryOptions(language, 'biscuits').queryKey).toEqual(
-			recipeQueryKeys.detail(language, 'biscuits'),
-		);
+		expect(recipeDetailQueryOptions(language, 'biscuits').queryKey).toEqual(recipeQueryKeys.detail(language, 'biscuits'));
 	});
 
 	it('uses a measured public-content stale window', () => {

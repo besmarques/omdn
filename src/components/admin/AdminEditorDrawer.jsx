@@ -1,27 +1,12 @@
-import {
-	createContext,
-	useCallback,
-	useContext,
-	useEffect,
-	useMemo,
-	useRef,
-	useState,
-} from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 const AdminEditorDrawerContext = createContext(null);
 
 export function AdminEditorDrawerFooter({ children }) {
-	return (
-		<footer className="flex shrink-0 items-center justify-end gap-2 border-t bg-background px-6 py-4">
-			{children}
-		</footer>
-	);
+	return <footer className="flex shrink-0 items-center justify-end gap-2 border-t bg-background px-6 py-4">{children}</footer>;
 }
 
-export function AdminEditorDrawerProvider({
-	children,
-	sidebarCollapsed,
-}) {
+export function AdminEditorDrawerProvider({ children, sidebarCollapsed }) {
 	const [editor, setEditor] = useState(null);
 	const panelRef = useRef(null);
 	const previousFocusRef = useRef(null);
@@ -72,19 +57,14 @@ export function AdminEditorDrawerProvider({
 
 			{editor && (
 				<>
-					<div
-						aria-hidden="true"
-						className="fixed inset-0 z-40 cursor-default bg-black/5"
-					/>
+					<div aria-hidden="true" className="fixed inset-0 z-40 cursor-default bg-black/5" />
 
 					<section
 						aria-describedby={editor.description ? 'admin-editor-drawer-description' : undefined}
 						aria-labelledby="admin-editor-drawer-title"
 						aria-modal="true"
 						className={`fixed bottom-0 right-0 top-10 z-50 grid min-w-0 grid-rows-[auto_minmax(0,1fr)] border-l bg-background shadow-2xl outline-none animate-in slide-in-from-right duration-200 ${
-							sidebarCollapsed
-								? 'left-0 md:left-[4.5rem]'
-								: 'left-0 md:left-[13rem]'
+							sidebarCollapsed ? 'left-0 md:left-[4.5rem]' : 'left-0 md:left-[13rem]'
 						}`}
 						ref={panelRef}
 						role="dialog"
@@ -102,18 +82,13 @@ export function AdminEditorDrawerProvider({
 							</h2>
 
 							{editor.description && (
-								<p
-									className="mt-1 text-sm text-muted-foreground"
-									id="admin-editor-drawer-description"
-								>
+								<p className="mt-1 text-sm text-muted-foreground" id="admin-editor-drawer-description">
 									{editor.description}
 								</p>
 							)}
 						</header>
 
-						<div className="min-h-0 min-w-0 overflow-hidden">
-							{editor.content}
-						</div>
+						<div className="min-h-0 min-w-0 overflow-hidden">{editor.content}</div>
 					</section>
 				</>
 			)}
@@ -121,6 +96,7 @@ export function AdminEditorDrawerProvider({
 	);
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAdminEditorDrawer() {
 	const context = useContext(AdminEditorDrawerContext);
 
@@ -130,4 +106,3 @@ export function useAdminEditorDrawer() {
 
 	return context;
 }
-

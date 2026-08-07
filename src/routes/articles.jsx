@@ -12,8 +12,7 @@ function path(page, language) {
 function parsePage(request) {
 	const values = new URL(request.url).searchParams.getAll('page');
 	if (values.length === 0) return 1;
-	if (values.length !== 1 || !/^[1-9][0-9]*$/u.test(values[0]))
-		throw data('Article archive page not found', { status: 404 });
+	if (values.length !== 1 || !/^[1-9][0-9]*$/u.test(values[0])) throw data('Article archive page not found', { status: 404 });
 	return Number(values[0]);
 }
 export async function loader({ context, params, request }) {
@@ -40,9 +39,10 @@ export function headers() {
 }
 export function meta({ loaderData }) {
 	if (!loaderData) return [{ title: 'Articles not found | O Melhor do Natal' }];
-	const title = loaderData.page === 1
-		? loaderData.archiveSeo.title || 'Artigos de Natal | O Melhor do Natal'
-		: `Artigos de Natal — Página ${loaderData.page}`;
+	const title =
+		loaderData.page === 1
+			? loaderData.archiveSeo.title || 'Artigos de Natal | O Melhor do Natal'
+			: `Artigos de Natal — Página ${loaderData.page}`;
 	const description = loaderData.archiveSeo.description || fallbackDescription;
 	return [
 		{ title },
@@ -64,15 +64,15 @@ export default function ArticlesRoute({ loaderData }) {
 				<h1 className="text-4xl font-bold">Artigos de Natal</h1>
 				<p>{archive.archiveSeo?.description || fallbackDescription}</p>
 			</header>
-			{archive.items.length === 0 ? <p>Ainda não existem artigos publicados.</p> : (
+			{archive.items.length === 0 ? (
+				<p>Ainda não existem artigos publicados.</p>
+			) : (
 				<ul className="grid gap-6 md:grid-cols-2">
 					{archive.items.map((article) => (
 						<li key={article.id}>
 							<article>
 								<h2 className="text-2xl font-semibold">
-									<Link to={localizedContentTypePath(loaderData.language, 'article', article.slug)}>
-										{article.title}
-									</Link>
+									<Link to={localizedContentTypePath(loaderData.language, 'article', article.slug)}>{article.title}</Link>
 								</h2>
 								<p>{article.excerpt || article.description}</p>
 								<p>Por {article.author.displayName}</p>
@@ -83,8 +83,16 @@ export default function ArticlesRoute({ loaderData }) {
 			)}
 			{archive.totalPages > 1 && (
 				<nav aria-label="Paginação dos artigos" className="mt-10 flex gap-4">
-					{archive.page > 1 && <Link rel="prev" to={path(archive.page - 1, loaderData.language)}>Anterior</Link>}
-					{archive.page < archive.totalPages && <Link rel="next" to={path(archive.page + 1, loaderData.language)}>Seguinte</Link>}
+					{archive.page > 1 && (
+						<Link rel="prev" to={path(archive.page - 1, loaderData.language)}>
+							Anterior
+						</Link>
+					)}
+					{archive.page < archive.totalPages && (
+						<Link rel="next" to={path(archive.page + 1, loaderData.language)}>
+							Seguinte
+						</Link>
+					)}
 				</nav>
 			)}
 		</main>

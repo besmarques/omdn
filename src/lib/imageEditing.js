@@ -53,14 +53,7 @@ function clampCrop(crop, width, height) {
 	};
 }
 
-export async function createEditedImageBlob({
-	cropPixels,
-	flipHorizontal = false,
-	flipVertical = false,
-	mimeType,
-	rotation = 0,
-	source,
-}) {
+export async function createEditedImageBlob({ cropPixels, flipHorizontal = false, flipVertical = false, mimeType, rotation = 0, source }) {
 	const image = await loadImage(source);
 	const sourceWidth = image.naturalWidth || image.width;
 	const sourceHeight = image.naturalHeight || image.height;
@@ -110,24 +103,10 @@ export async function createEditedImageBlob({
 	}
 
 	outputContext.save();
-	outputContext.translate(
-		flipHorizontal ? outputCanvas.width : 0,
-		flipVertical ? outputCanvas.height : 0,
-	);
+	outputContext.translate(flipHorizontal ? outputCanvas.width : 0, flipVertical ? outputCanvas.height : 0);
 	outputContext.scale(flipHorizontal ? -1 : 1, flipVertical ? -1 : 1);
-	outputContext.drawImage(
-		rotationCanvas,
-		crop.x,
-		crop.y,
-		crop.width,
-		crop.height,
-		0,
-		0,
-		crop.width,
-		crop.height,
-	);
+	outputContext.drawImage(rotationCanvas, crop.x, crop.y, crop.width, crop.height, 0, 0, crop.width, crop.height);
 	outputContext.restore();
 
 	return canvasToBlob(outputCanvas, mimeType);
 }
-

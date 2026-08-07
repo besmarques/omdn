@@ -5,7 +5,12 @@ const sizeSchema = z
 	.object({
 		fit: z.enum(['cover', 'inside']),
 		height: z.number().int().min(16).max(8000),
-		name: z.string().trim().min(1).max(40).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u),
+		name: z
+			.string()
+			.trim()
+			.min(1)
+			.max(40)
+			.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u),
 		width: z.number().int().min(16).max(8000),
 	})
 	.strict();
@@ -17,7 +22,11 @@ const settingsSchema = z
 		maxSourceHeight: z.number().int().min(16).max(30000),
 		maxSourcePixels: z.number().int().min(256).max(100_000_000),
 		maxSourceWidth: z.number().int().min(16).max(30000),
-		maxUploadBytes: z.number().int().min(1024).max(50 * 1024 * 1024),
+		maxUploadBytes: z
+			.number()
+			.int()
+			.min(1024)
+			.max(50 * 1024 * 1024),
 	})
 	.strict()
 	.superRefine((settings, context) => {
@@ -133,9 +142,7 @@ export default function createMediaController(repository, service, storage, { jo
 
 				return res.status(job ? 202 : 200).json({
 					status: true,
-					message: job
-						? 'Media settings saved. Existing images will be regenerated in the background.'
-						: 'Media settings saved',
+					message: job ? 'Media settings saved. Existing images will be regenerated in the background.' : 'Media settings saved',
 					data: result.settings,
 					job: job ? { id: job.id, status: job.status } : null,
 				});

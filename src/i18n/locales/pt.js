@@ -37,7 +37,8 @@ const pt = Object.freeze({
 	'languages.available': 'Idiomas disponíveis',
 	'languages.code': 'Código do idioma',
 	'languages.default': 'Idioma principal',
-	'languages.defaultHelp': 'O idioma principal utiliza os URLs na raiz. Os restantes idiomas ativos utilizam uma pasta com o código do idioma.',
+	'languages.defaultHelp':
+		'O idioma principal utiliza os URLs na raiz. Os restantes idiomas ativos utilizam uma pasta com o código do idioma.',
 	'languages.description': 'Gira os idiomas disponíveis para o conteúdo público e escolha qual deles utiliza os URLs na raiz.',
 	'languages.label': 'Nome',
 	'languages.loading': 'A carregar idiomas…',
@@ -56,26 +57,21 @@ const pt = Object.freeze({
 	'post.translationTrashed': 'no lixo',
 	'post.unableToCreateTranslation': 'Não foi possível criar a tradução',
 
-	'profile.description':
-		'Gira os dados pessoais da sua conta e as preferências do backoffice.',
+	'profile.description': 'Gira os dados pessoais da sua conta e as preferências do backoffice.',
 	'profile.displayName': 'Nome de apresentação',
 	'profile.email': 'Endereço de email',
 	'profile.language': 'Idioma do backoffice',
-	'profile.languageHelp':
-		'Este idioma aplica-se apenas à sua conta.',
+	'profile.languageHelp': 'Este idioma aplica-se apenas à sua conta.',
 	'profile.manageSecurity': 'Gerir segurança da conta',
 	'profile.personalDetails': 'Dados pessoais',
 	'profile.save': 'Guardar perfil',
 	'profile.saved': 'Perfil atualizado',
 	'profile.saving': 'A guardar…',
-	'profile.securityDescription':
-		'Gira a autenticação de dois fatores e os códigos de recuperação.',
+	'profile.securityDescription': 'Gira a autenticação de dois fatores e os códigos de recuperação.',
 	'profile.securityTitle': 'Segurança da conta',
 	'profile.title': 'Perfil',
-	'profile.unableToContact':
-		'Não foi possível contactar o servidor',
-	'profile.unableToSave':
-		'Não foi possível guardar o perfil',
+	'profile.unableToContact': 'Não foi possível contactar o servidor',
+	'profile.unableToSave': 'Não foi possível guardar o perfil',
 
 	'users.add': 'Adicionar utilizador',
 	'users.column.actions': 'Ações',
@@ -85,10 +81,8 @@ const pt = Object.freeze({
 	'users.column.roles': 'Funções',
 	'users.column.status': 'Estado',
 	'users.created': 'Utilizador criado',
-	'users.description':
-		'Gira contas de utilizador, estados de acesso e atribuições de funções.',
-	'users.empty':
-		'Nenhum utilizador corresponde à pesquisa.',
+	'users.description': 'Gira contas de utilizador, estados de acesso e atribuições de funções.',
+	'users.empty': 'Nenhum utilizador corresponde à pesquisa.',
 	'users.manageInProfile': 'Usar Perfil',
 	'users.password': 'Palavra-passe inicial',
 	'users.search': 'Pesquisar utilizadores',
@@ -96,10 +90,8 @@ const pt = Object.freeze({
 	'users.status.blocked': 'Bloqueado',
 	'users.status.pending': 'Pendente',
 	'users.title': 'Utilizadores',
-	'users.unableToContact':
-		'Não foi possível contactar o servidor',
-	'users.unableToSave':
-		'Não foi possível guardar o utilizador',
+	'users.unableToContact': 'Não foi possível contactar o servidor',
+	'users.unableToSave': 'Não foi possível guardar o utilizador',
 	'users.updated': 'Utilizador atualizado',
 	'users.you': 'Você',
 
@@ -109,16 +101,13 @@ const pt = Object.freeze({
 	'roles.column.permissions': 'Permissões',
 	'roles.column.users': 'Utilizadores',
 	'roles.created': 'Função criada',
-	'roles.description':
-		'Gira funções e as permissões atribuídas a cada função.',
+	'roles.description': 'Gira funções e as permissões atribuídas a cada função.',
 	'roles.empty': 'Nenhuma função corresponde à pesquisa.',
 	'roles.search': 'Pesquisar funções',
 	'roles.slug': 'Slug',
 	'roles.title': 'Funções',
-	'roles.unableToContact':
-		'Não foi possível contactar o servidor',
-	'roles.unableToSave':
-		'Não foi possível guardar a função',
+	'roles.unableToContact': 'Não foi possível contactar o servidor',
+	'roles.unableToSave': 'Não foi possível guardar a função',
 	'roles.updated': 'Função atualizada',
 });
 

@@ -18,9 +18,7 @@ function uploadStoragePrefix(uuid, date = new Date()) {
 }
 
 function encoder(format, pipeline) {
-	return format.extension === 'jpg'
-		? pipeline.jpeg({ quality: 88, mozjpeg: true })
-		: pipeline.png({ compressionLevel: 9 });
+	return format.extension === 'jpg' ? pipeline.jpeg({ quality: 88, mozjpeg: true }) : pipeline.png({ compressionLevel: 9 });
 }
 
 function formatFromAsset(asset) {
@@ -65,9 +63,7 @@ async function createVariant(buffer, format, size, prefix, { limitInputPixels } 
 	const sharpOptions = limitInputPixels === undefined ? {} : { limitInputPixels };
 	const processed = await encoder(
 		format,
-		sharp(buffer, sharpOptions)
-			.rotate()
-			.resize({ fit: size.fit, height: size.height, withoutEnlargement: true, width: size.width }),
+		sharp(buffer, sharpOptions).rotate().resize({ fit: size.fit, height: size.height, withoutEnlargement: true, width: size.width }),
 	).toBuffer({ resolveWithObject: true });
 
 	return {
@@ -84,7 +80,9 @@ async function createVariant(buffer, format, size, prefix, { limitInputPixels } 
 }
 
 async function processImage(buffer, format, settings, prefix) {
-	const original = await encoder(format, sharp(buffer, { limitInputPixels: settings.maxSourcePixels }).rotate()).toBuffer({ resolveWithObject: true });
+	const original = await encoder(format, sharp(buffer, { limitInputPixels: settings.maxSourcePixels }).rotate()).toBuffer({
+		resolveWithObject: true,
+	});
 	const storageKey = `${prefix}/original.${format.extension}`;
 	const variants = [];
 	const variantFiles = [];

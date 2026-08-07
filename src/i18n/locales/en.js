@@ -56,24 +56,20 @@ const en = Object.freeze({
 	'post.translationTrashed': 'trashed',
 	'post.unableToCreateTranslation': 'Unable to create translation',
 
-	'profile.description':
-		'Manage your personal account information and backoffice preferences.',
+	'profile.description': 'Manage your personal account information and backoffice preferences.',
 	'profile.displayName': 'Display name',
 	'profile.email': 'Email address',
 	'profile.language': 'Backoffice language',
-	'profile.languageHelp':
-		'This language applies only to your account.',
+	'profile.languageHelp': 'This language applies only to your account.',
 	'profile.manageSecurity': 'Manage account security',
 	'profile.personalDetails': 'Personal details',
 	'profile.save': 'Save profile',
 	'profile.saved': 'Profile updated',
 	'profile.saving': 'Saving…',
-	'profile.securityDescription':
-		'Manage two-factor authentication and recovery codes.',
+	'profile.securityDescription': 'Manage two-factor authentication and recovery codes.',
 	'profile.securityTitle': 'Account security',
 	'profile.title': 'Profile',
-	'profile.unableToContact':
-		'Unable to contact the server',
+	'profile.unableToContact': 'Unable to contact the server',
 	'profile.unableToSave': 'Unable to save profile',
 
 	'users.add': 'Add user',
@@ -84,8 +80,7 @@ const en = Object.freeze({
 	'users.column.roles': 'Roles',
 	'users.column.status': 'Status',
 	'users.created': 'User created',
-	'users.description':
-		'Manage user accounts, access status, and role assignments.',
+	'users.description': 'Manage user accounts, access status, and role assignments.',
 	'users.empty': 'No users match this search.',
 	'users.manageInProfile': 'Use Profile',
 	'users.password': 'Initial password',
@@ -94,8 +89,7 @@ const en = Object.freeze({
 	'users.status.blocked': 'Blocked',
 	'users.status.pending': 'Pending',
 	'users.title': 'Users',
-	'users.unableToContact':
-		'Unable to contact the server',
+	'users.unableToContact': 'Unable to contact the server',
 	'users.unableToSave': 'Unable to save user',
 	'users.updated': 'User updated',
 	'users.you': 'You',
@@ -106,14 +100,12 @@ const en = Object.freeze({
 	'roles.column.permissions': 'Permissions',
 	'roles.column.users': 'Users',
 	'roles.created': 'Role created',
-	'roles.description':
-		'Manage roles and the permissions assigned to each role.',
+	'roles.description': 'Manage roles and the permissions assigned to each role.',
 	'roles.empty': 'No roles match this search.',
 	'roles.search': 'Search roles',
 	'roles.slug': 'Slug',
 	'roles.title': 'Roles',
-	'roles.unableToContact':
-		'Unable to contact the server',
+	'roles.unableToContact': 'Unable to contact the server',
 	'roles.unableToSave': 'Unable to save role',
 	'roles.updated': 'Role updated',
 });

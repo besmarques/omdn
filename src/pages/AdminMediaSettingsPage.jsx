@@ -140,7 +140,10 @@ export default function AdminMediaSettingsPage() {
 	return (
 		<main className="grid gap-6 p-6">
 			<h1 className="text-4xl font-bold">Media Settings</h1>
-			<p>Changes are saved immediately. Existing images are synchronized in the background and you can leave this page while regeneration runs.</p>
+			<p>
+				Changes are saved immediately. Existing images are synchronized in the background and you can leave this page while regeneration
+				runs.
+			</p>
 			<SettingsForm initial={settings.data} />
 		</main>
 	);

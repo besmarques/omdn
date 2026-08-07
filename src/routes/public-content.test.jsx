@@ -92,9 +92,7 @@ describe('localized public content resolver', () => {
 			request: new Request('https://example.com/recipes'),
 		});
 
-		await expect(request).rejects.toSatisfy(
-			(response) => response.status === 301 && response.headers.get('location') === '/receitas',
-		);
+		await expect(request).rejects.toSatisfy((response) => response.status === 301 && response.headers.get('location') === '/receitas');
 	});
 
 	it('removes a default-language folder and fixes the route word in one redirect', async () => {
@@ -104,8 +102,6 @@ describe('localized public content resolver', () => {
 			request: new Request('https://example.com/pt/recipes'),
 		});
 
-		await expect(request).rejects.toSatisfy(
-			(response) => response.status === 301 && response.headers.get('location') === '/receitas',
-		);
+		await expect(request).rejects.toSatisfy((response) => response.status === 301 && response.headers.get('location') === '/receitas');
 	});
 });

@@ -51,15 +51,13 @@ describe('admin access controller', () => {
 			createUser: vi.fn(),
 		};
 
-		const response = await request(createApp(service))
-			.post('/users')
-			.send({
-				displayName: 'A',
-				email: 'invalid',
-				password: 'short',
-				roleIds: [],
-				status: 'active',
-			});
+		const response = await request(createApp(service)).post('/users').send({
+			displayName: 'A',
+			email: 'invalid',
+			password: 'short',
+			roleIds: [],
+			status: 'active',
+		});
 
 		expect(response.status).toBe(400);
 		expect(service.createUser).not.toHaveBeenCalled();
@@ -96,13 +94,11 @@ describe('admin access controller', () => {
 			createRole: vi.fn(),
 		};
 
-		const response = await request(createApp(service))
-			.post('/roles')
-			.send({
-				label: 'Content Editor',
-				permissionIds: [],
-				slug: 'Content Editor',
-			});
+		const response = await request(createApp(service)).post('/roles').send({
+			label: 'Content Editor',
+			permissionIds: [],
+			slug: 'Content Editor',
+		});
 
 		expect(response.status).toBe(400);
 		expect(service.createRole).not.toHaveBeenCalled();

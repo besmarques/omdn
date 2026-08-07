@@ -2,10 +2,7 @@ import { redirect } from 'react-router';
 
 import AdminRolesPage from '../pages/AdminRolesPage';
 
-import {
-	applicationServicesContext,
-	principalContext,
-} from '#framework/contexts';
+import { applicationServicesContext, principalContext } from '#framework/contexts';
 
 export async function loader({ context }) {
 	const principal = context.get(principalContext);
@@ -14,9 +11,7 @@ export async function loader({ context }) {
 		throw redirect('/admin');
 	}
 
-	const { adminAccess } = context.get(
-		applicationServicesContext,
-	);
+	const { adminAccess } = context.get(applicationServicesContext);
 
 	return {
 		directory: await adminAccess.listRoles(),
@@ -24,9 +19,5 @@ export async function loader({ context }) {
 }
 
 export default function AdminRolesRoute({ loaderData }) {
-	return (
-		<AdminRolesPage
-			initialDirectory={loaderData.directory}
-		/>
-	);
+	return <AdminRolesPage initialDirectory={loaderData.directory} />;
 }

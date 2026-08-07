@@ -60,9 +60,7 @@ async function normalizeRecipe(row, { includeSource = false, parseSource = parse
 		excerpt: row.excerpt,
 		publishedAt: normalizePublishedAt(row.published_at),
 		author: { id: Number(row.author_id), displayName: row.author_display_name },
-		primaryCategory: row.primary_category_id
-			? { id: Number(row.primary_category_id), name: row.primary_category_name }
-			: null,
+		primaryCategory: row.primary_category_id ? { id: Number(row.primary_category_id), name: row.primary_category_name } : null,
 		presentation: {
 			footer: row.footer_key,
 			header: row.header_key,

@@ -1,8 +1,4 @@
-import {
-	useMutation,
-	useQuery,
-	useQueryClient,
-} from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
 	bulkDeleteMedia,
@@ -43,8 +39,7 @@ function useMediaMutation(mutationFn) {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn,
-		onSuccess: (result) =>
-			result.ok ? queryClient.invalidateQueries({ queryKey: mediaKey }) : undefined,
+		onSuccess: (result) => (result.ok ? queryClient.invalidateQueries({ queryKey: mediaKey }) : undefined),
 	});
 }
 
@@ -72,8 +67,6 @@ export function useUpdateMediaSettings() {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: updateMediaSettings,
-		onSuccess: (result) =>
-			result.ok ? queryClient.invalidateQueries({ queryKey: mediaSettingsKey }) : undefined,
+		onSuccess: (result) => (result.ok ? queryClient.invalidateQueries({ queryKey: mediaSettingsKey }) : undefined),
 	});
 }
-

@@ -89,5 +89,4 @@ describe('public content routes', () => {
 		expect(response.status).toBe(200);
 		expect(publicRecipes.getBySlug).toHaveBeenCalledWith('king-cake', { locale: 'en' });
 	});
-
 });

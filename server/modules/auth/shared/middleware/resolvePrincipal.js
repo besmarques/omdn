@@ -1,9 +1,5 @@
 export default function resolvePrincipal(db) {
-	return async function resolvePrincipalMiddleware(
-		req,
-		_res,
-		next,
-	) {
+	return async function resolvePrincipalMiddleware(req, _res, next) {
 		const userId = req.session?.userId;
 
 		if (!userId) {
@@ -36,10 +32,7 @@ export default function resolvePrincipal(db) {
 				return req.session.destroy(next);
 			}
 
-			const {
-				backoffice_locale: backofficeLocale,
-				...user
-			} = record;
+			const { backoffice_locale: backofficeLocale, ...user } = record;
 
 			const [roles] = await db.execute(
 				`
@@ -68,11 +61,8 @@ export default function resolvePrincipal(db) {
 			);
 
 			req.auth = {
-				backofficeLocale:
-					backofficeLocale ?? 'en',
-				permissions: permissions.map(
-					(permission) => permission.code,
-				),
+				backofficeLocale: backofficeLocale ?? 'en',
+				permissions: permissions.map((permission) => permission.code),
 				roles: roles.map((role) => role.slug),
 				user,
 			};

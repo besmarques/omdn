@@ -29,14 +29,10 @@ describe('deleted-account cleanup repository', () => {
 
 		const repository = createDeletedAccountCleanupRepository(db);
 
-		await expect(
-			repository.purgeExpiredDeletedUsers(50),
-		).resolves.toBe(0);
+		await expect(repository.purgeExpiredDeletedUsers(50)).resolves.toBe(0);
 
 		expect(connection.execute).toHaveBeenCalledOnce();
-		expect(connection.execute.mock.calls[0][0]).toContain(
-			'INTERVAL 1 YEAR',
-		);
+		expect(connection.execute.mock.calls[0][0]).toContain('INTERVAL 1 YEAR');
 		expect(connection.execute.mock.calls[0][1]).toEqual([50]);
 		expect(connection.commit).toHaveBeenCalledOnce();
 		expect(connection.rollback).not.toHaveBeenCalled();
@@ -58,22 +54,16 @@ describe('deleted-account cleanup repository', () => {
 
 		const repository = createDeletedAccountCleanupRepository(db);
 
-		await expect(
-			repository.purgeExpiredDeletedUsers(),
-		).resolves.toBe(2);
+		await expect(repository.purgeExpiredDeletedUsers()).resolves.toBe(2);
 
-		const statements = connection.execute.mock.calls.map(
-			([sql]) => sql,
-		);
+		const statements = connection.execute.mock.calls.map(([sql]) => sql);
 
 		expect(statements[0]).toContain('FOR UPDATE SKIP LOCKED');
 		expect(statements[1]).toContain('FROM posts');
 		expect(statements[2]).toContain('FROM authors');
 		expect(statements[3]).toContain('DELETE FROM authors');
 		expect(statements[4]).toContain('DELETE FROM sessions');
-		expect(statements[5]).toContain(
-			'DELETE FROM auth_event_outbox',
-		);
+		expect(statements[5]).toContain('DELETE FROM auth_event_outbox');
 		expect(statements[6]).toContain('DELETE FROM auth_events');
 		expect(statements[7]).toContain('DELETE FROM users');
 		expect(statements[7]).toContain('INTERVAL 1 YEAR');
@@ -91,15 +81,11 @@ describe('deleted-account cleanup repository', () => {
 		const { connection, db } = createDatabaseMock();
 		const error = new Error('database unavailable');
 
-		connection.execute
-			.mockResolvedValueOnce([[{ id: 42 }]])
-			.mockRejectedValueOnce(error);
+		connection.execute.mockResolvedValueOnce([[{ id: 42 }]]).mockRejectedValueOnce(error);
 
 		const repository = createDeletedAccountCleanupRepository(db);
 
-		await expect(
-			repository.purgeExpiredDeletedUsers(),
-		).rejects.toThrow(error);
+		await expect(repository.purgeExpiredDeletedUsers()).rejects.toThrow(error);
 
 		expect(connection.rollback).toHaveBeenCalledOnce();
 		expect(connection.commit).not.toHaveBeenCalled();

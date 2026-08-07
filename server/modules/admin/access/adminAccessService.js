@@ -9,10 +9,7 @@ const argonOptions = {
 
 export default function createAdminAccessService(repository) {
 	async function createUser(input, actorUserId) {
-		const passwordHash = await argon2.hash(
-			input.password,
-			argonOptions,
-		);
+		const passwordHash = await argon2.hash(input.password, argonOptions);
 
 		return repository.createUser(
 			{

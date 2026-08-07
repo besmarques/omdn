@@ -17,9 +17,7 @@ function createDatabaseMock() {
 		connection,
 		db: {
 			execute: vi.fn(),
-			getConnection: vi
-				.fn()
-				.mockResolvedValue(connection),
+			getConnection: vi.fn().mockResolvedValue(connection),
 		},
 	};
 }
@@ -53,30 +51,21 @@ describe('PUT /api/account/profile', () => {
 	it('rejects invalid profile data', async () => {
 		const { db } = createDatabaseMock();
 
-		const response = await request(
-			createTestApp(db),
-		)
-			.put('/api/account/profile')
-			.send({
-				backofficeLocale: 'invalid',
-				displayName: '',
-			});
+		const response = await request(createTestApp(db)).put('/api/account/profile').send({
+			backofficeLocale: 'invalid',
+			displayName: '',
+		});
 
 		expect(response.status).toBe(400);
 		expect(db.getConnection).not.toHaveBeenCalled();
 	});
 
 	it('updates the profile and returns the current account shape', async () => {
-		const { connection, db } =
-			createDatabaseMock();
+		const { connection, db } = createDatabaseMock();
 
 		connection.execute
-			.mockResolvedValueOnce([
-				{ affectedRows: 1 },
-			])
-			.mockResolvedValueOnce([
-				{ affectedRows: 1 },
-			])
+			.mockResolvedValueOnce([{ affectedRows: 1 }])
+			.mockResolvedValueOnce([{ affectedRows: 1 }])
 			.mockResolvedValueOnce([
 				[
 					{
@@ -89,14 +78,10 @@ describe('PUT /api/account/profile', () => {
 				],
 			]);
 
-		const response = await request(
-			createTestApp(db),
-		)
-			.put('/api/account/profile')
-			.send({
-				backofficeLocale: 'pt',
-				displayName: 'Bruno',
-			});
+		const response = await request(createTestApp(db)).put('/api/account/profile').send({
+			backofficeLocale: 'pt',
+			displayName: 'Bruno',
+		});
 
 		expect(response.status).toBe(200);
 		expect(response.body).toEqual({

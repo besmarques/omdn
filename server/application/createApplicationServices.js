@@ -91,11 +91,6 @@ export default function createApplicationServices(db, config) {
 		publicRecipes,
 		resolvePrincipal: resolvePrincipal(db),
 		session,
-		workers: Object.freeze([
-			authEventOutboxWorker,
-			deletedAccountCleanupWorker,
-			publicationScheduleWorker,
-			backgroundJobWorker,
-		]),
+		workers: Object.freeze([authEventOutboxWorker, deletedAccountCleanupWorker, publicationScheduleWorker, backgroundJobWorker]),
 	});
 }

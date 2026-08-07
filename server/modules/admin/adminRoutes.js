@@ -24,140 +24,55 @@ export default function createAdminRoutes({
 		},
 	});
 
-	router.get(
-		'/test',
-		requirePermission('users.manage'),
-		testAdminAccessController,
-	);
+	router.get('/test', requirePermission('users.manage'), testAdminAccessController);
 
-	router.get(
-		'/users',
-		requirePermission('users.manage'),
-		adminAccessController.listUsers,
-	);
+	router.get('/users', requirePermission('users.manage'), adminAccessController.listUsers);
 
-	router.post(
-		'/users',
-		requirePermission('users.manage'),
-		adminAccessController.createUser,
-	);
+	router.post('/users', requirePermission('users.manage'), adminAccessController.createUser);
 
-	router.put(
-		'/users/:id',
-		requirePermission('users.manage'),
-		adminAccessController.updateUser,
-	);
+	router.put('/users/:id', requirePermission('users.manage'), adminAccessController.updateUser);
 
-	router.get(
-		'/roles',
-		requirePermission('roles.manage'),
-		adminAccessController.listRoles,
-	);
+	router.get('/roles', requirePermission('roles.manage'), adminAccessController.listRoles);
 
-	router.post(
-		'/roles',
-		requirePermission('roles.manage'),
-		adminAccessController.createRole,
-	);
+	router.post('/roles', requirePermission('roles.manage'), adminAccessController.createRole);
 
-	router.put(
-		'/roles/:id',
-		requirePermission('roles.manage'),
-		adminAccessController.updateRole,
-	);
+	router.put('/roles/:id', requirePermission('roles.manage'), adminAccessController.updateRole);
 
-	router.get(
-		'/languages',
-		requirePermission('settings.manage'),
-		contentLanguageController.get,
-	);
+	router.get('/languages', requirePermission('settings.manage'), contentLanguageController.get);
 
-	router.put(
-		'/languages',
-		requirePermission('settings.manage'),
-		contentLanguageController.update,
-	);
+	router.put('/languages', requirePermission('settings.manage'), contentLanguageController.update);
 
-	router.post(
-		'/recipes',
-		requirePermission('posts.create'),
-		recipeController,
-	);
+	router.post('/recipes', requirePermission('posts.create'), recipeController);
 
-	router.post(
-		'/articles',
-		requirePermission('posts.create'),
-		articleController,
-	);
+	router.post('/articles', requirePermission('posts.create'), articleController);
 
 	router.get('/media', mediaController.list);
 
-	router.post(
-		'/media',
-		upload.single('image'),
-		mediaController.upload,
-	);
+	router.post('/media', upload.single('image'), mediaController.upload);
 
-	router.post(
-		'/media/bulk-delete',
-		mediaController.bulkDelete,
-	);
+	router.post('/media/bulk-delete', mediaController.bulkDelete);
 
-	router.get(
-		'/media/settings',
-		mediaController.settings,
-	);
+	router.get('/media/settings', mediaController.settings);
 
-	router.put(
-		'/media/settings',
-		mediaController.updateSettings,
-	);
+	router.put('/media/settings', mediaController.updateSettings);
 
-	router.put(
-		'/media/:id/image',
-		upload.single('image'),
-		mediaController.replaceImage,
-	);
+	router.put('/media/:id/image', upload.single('image'), mediaController.replaceImage);
 
-	router.put(
-		'/media/:id',
-		mediaController.updateMetadata,
-	);
+	router.put('/media/:id', mediaController.updateMetadata);
 
-	router.delete(
-		'/media/:id',
-		mediaController.deleteOne,
-	);
+	router.delete('/media/:id', mediaController.deleteOne);
 
-	router.get(
-		'/media/:id/files/:variant',
-		mediaController.file,
-	);
+	router.get('/media/:id/files/:variant', mediaController.file);
 
-	router.get(
-		'/content-types/:contentType',
-		contentTypeController.get,
-	);
+	router.get('/content-types/:contentType', contentTypeController.get);
 
-	router.post(
-		'/content-types/:contentType/categories',
-		contentTypeController.createCategory,
-	);
+	router.post('/content-types/:contentType/categories', contentTypeController.createCategory);
 
-	router.post(
-		'/content-types/:contentType/tags',
-		contentTypeController.createTag,
-	);
+	router.post('/content-types/:contentType/tags', contentTypeController.createTag);
 
-	router.get(
-		'/content-types/:contentType/posts/:id',
-		editPostController.get,
-	);
+	router.get('/content-types/:contentType/posts/:id', editPostController.get);
 
-	router.put(
-		'/content-types/:contentType/posts/:id',
-		editPostController.update,
-	);
+	router.put('/content-types/:contentType/posts/:id', editPostController.update);
 
 	router.post(
 		'/content-types/:contentType/posts/:id/translations',
@@ -165,26 +80,13 @@ export default function createAdminRoutes({
 		editPostController.createTranslation,
 	);
 
-	router.post(
-		'/content-types/:contentType/posts/:id/actions/:action',
-		postLifecycleController,
-	);
+	router.post('/content-types/:contentType/posts/:id/actions/:action', postLifecycleController);
 
-	router.put(
-		'/content-types/:contentType/:taxonomy/:id',
-		contentTypeController.updateTaxonomy,
-	);
+	router.put('/content-types/:contentType/:taxonomy/:id', contentTypeController.updateTaxonomy);
 
-	router.delete(
-		'/content-types/:contentType/:taxonomy/:id',
-		contentTypeController.deleteTaxonomy,
-	);
+	router.delete('/content-types/:contentType/:taxonomy/:id', contentTypeController.deleteTaxonomy);
 
-	router.patch(
-		'/content-types/:contentType/archive-seo',
-		contentTypeController.updateArchiveSeo,
-	);
+	router.patch('/content-types/:contentType/archive-seo', contentTypeController.updateArchiveSeo);
 
 	return router;
 }
-

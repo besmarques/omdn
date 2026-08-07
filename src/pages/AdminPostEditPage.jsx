@@ -9,22 +9,11 @@ import { PostTranslationsField } from '../content/posts/PostLanguageFields';
 import PostTypeEditorFields from '../content/posts/PostTypeEditorFields';
 import SeoEditor from '../content/seo/SeoEditor';
 import { localizedContentTypePath } from '#shared/contentLanguages.js';
-import {
-	useAdminContentType,
-	useAdminPost,
-	useTransitionAdminPost,
-	useUpdateAdminPost,
-} from '../query/adminContentTypeQuery';
+import { useAdminContentType, useAdminPost, useTransitionAdminPost, useUpdateAdminPost } from '../query/adminContentTypeQuery';
 import { useCurrentAccount } from '../query/currentAccountQuery';
 
 function linesFromIngredients(items = []) {
-	return items
-		.map((item) =>
-			[item.quantity, item.unit, item.name]
-				.filter(Boolean)
-				.join(' | '),
-		)
-		.join('\n');
+	return items.map((item) => [item.quantity, item.unit, item.name].filter(Boolean).join(' | ')).join('\n');
 }
 
 function parseIngredients(value) {
@@ -33,9 +22,7 @@ function parseIngredients(value) {
 		.map((line) => line.trim())
 		.filter(Boolean)
 		.map((line, index) => {
-			const [quantity, unit, ...name] = line
-				.split('|')
-				.map((part) => part.trim());
+			const [quantity, unit, ...name] = line.split('|').map((part) => part.trim());
 
 			return {
 				id: `ingredient-${index + 1}`,
@@ -62,25 +49,17 @@ function textFromHtml(value) {
 
 	element.innerHTML = value;
 
-	return (element.textContent ?? '')
-		.replace(/\s+/gu, ' ')
-		.trim();
+	return (element.textContent ?? '').replace(/\s+/gu, ' ').trim();
 }
 
 function canPublishPost(account, post) {
 	return (
 		account.permissions.includes('posts.publish_all') ||
-		(account.permissions.includes('posts.publish_own') &&
-			Number(account.user.id) === Number(post.owner_user_id))
+		(account.permissions.includes('posts.publish_own') && Number(account.user.id) === Number(post.owner_user_id))
 	);
 }
 
-function LoadedEditor({
-	account,
-	contentType,
-	post,
-	taxonomies,
-}) {
+function LoadedEditor({ account, contentType, post, taxonomies }) {
 	const navigate = useNavigate();
 	const mutation = useUpdateAdminPost(contentType, post.id);
 	const transitionMutation = useTransitionAdminPost(contentType);
@@ -89,40 +68,24 @@ function LoadedEditor({
 
 	const [title, setTitle] = useState(source.title);
 	const [slug, setSlug] = useState(post.slug);
-	const [descriptionHtml, setDescriptionHtml] = useState(
-		source.descriptionHtml || `<p>${source.description}</p>`,
-	);
-	const [description, setDescription] = useState(
-		source.description,
-	);
+	const [descriptionHtml, setDescriptionHtml] = useState(source.descriptionHtml || `<p>${source.description}</p>`);
+	const [description, setDescription] = useState(source.description);
 	const [excerpt, setExcerpt] = useState(post.excerpt || '');
 	const [message, setMessage] = useState('');
 	const [media, setMedia] = useState(post.media);
 	const [publication, setPublication] = useState('save');
 
-	const [ingredients, setIngredients] = useState(
-		contentType === 'recipe'
-			? linesFromIngredients(source.ingredients)
-			: '',
-	);
+	const [ingredients, setIngredients] = useState(contentType === 'recipe' ? linesFromIngredients(source.ingredients) : '');
 
-	const [instructions, setInstructions] = useState(
-		contentType === 'recipe'
-			? source.instructions
-					.map(({ text }) => text)
-					.join('\n')
-			: '',
-	);
+	const [instructions, setInstructions] = useState(contentType === 'recipe' ? source.instructions.map(({ text }) => text).join('\n') : '');
 
 	const typeFieldProps =
 		contentType === 'recipe'
 			? {
 					ingredients,
 					instructions,
-					onIngredientsChange: (event) =>
-						setIngredients(event.target.value),
-					onInstructionsChange: (event) =>
-						setInstructions(event.target.value),
+					onIngredientsChange: (event) => setIngredients(event.target.value),
+					onInstructionsChange: (event) => setInstructions(event.target.value),
 					values: source,
 				}
 			: {};
@@ -133,9 +96,7 @@ function LoadedEditor({
 		const form = new FormData(event.currentTarget);
 
 		const common = {
-			categoryId: form.get('categoryId')
-				? Number(form.get('categoryId'))
-				: undefined,
+			categoryId: form.get('categoryId') ? Number(form.get('categoryId')) : undefined,
 			description,
 			descriptionHtml,
 			excerpt,
@@ -157,21 +118,13 @@ function LoadedEditor({
 			contentType === 'recipe'
 				? {
 						...common,
-						cookMinutes: Number(
-							form.get('cookMinutes'),
-						),
+						cookMinutes: Number(form.get('cookMinutes')),
 						difficulty: form.get('difficulty'),
-						ingredients:
-							parseIngredients(ingredients),
-						instructions:
-							parseInstructions(instructions),
-						prepMinutes: Number(
-							form.get('prepMinutes'),
-						),
+						ingredients: parseIngredients(ingredients),
+						instructions: parseInstructions(instructions),
+						prepMinutes: Number(form.get('prepMinutes')),
 						yield: {
-							quantity: Number(
-								form.get('yieldQuantity'),
-							),
+							quantity: Number(form.get('yieldQuantity')),
 							unit: form.get('yieldUnit'),
 						},
 					}
@@ -191,9 +144,7 @@ function LoadedEditor({
 				id: post.id,
 				input: {
 					expectedLockVersion: result.body.data.lockVersion,
-					...(publication === 'schedule' && publishAt
-						? { publishAt: new Date(publishAt).toISOString() }
-						: {}),
+					...(publication === 'schedule' && publishAt ? { publishAt: new Date(publishAt).toISOString() } : {}),
 				},
 			});
 
@@ -224,23 +175,14 @@ function LoadedEditor({
 						editStatus={post.status}
 						onPublicationChange={(event) => setPublication(event.target.value)}
 						publication={publication}
-						selectedCategoryId={
-							post.primary_category_id
-						}
+						selectedCategoryId={post.primary_category_id}
 						selectedTagIds={post.tag_ids}
 						tags={taxonomies.tags}
 					/>
 
-					<PostTypeEditorFields
-						componentProps={typeFieldProps}
-						contentType={contentType}
-						placement="sidebar"
-					/>
+					<PostTypeEditorFields componentProps={typeFieldProps} contentType={contentType} placement="sidebar" />
 
-					<PostMediaFields
-						onChange={setMedia}
-						value={media}
-					/>
+					<PostMediaFields onChange={setMedia} value={media} />
 				</>
 			}
 		>
@@ -252,31 +194,17 @@ function LoadedEditor({
 					setDescriptionHtml(value);
 					setDescription(textFromHtml(value));
 				}}
-				onExcerptChange={(event) =>
-					setExcerpt(event.target.value)
-				}
-				onSlugChange={(event) =>
-					setSlug(event.target.value)
-				}
-				onTitleChange={(event) =>
-					setTitle(event.target.value)
-				}
+				onExcerptChange={(event) => setExcerpt(event.target.value)}
+				onSlugChange={(event) => setSlug(event.target.value)}
+				onTitleChange={(event) => setTitle(event.target.value)}
 				slug={slug}
 				title={title}
 			/>
 
-			<PostTypeEditorFields
-				componentProps={typeFieldProps}
-				contentType={contentType}
-				placement="main"
-			/>
+			<PostTypeEditorFields componentProps={typeFieldProps} contentType={contentType} placement="main" />
 
 			<SeoEditor
-				content={
-					contentType === 'recipe'
-						? `${ingredients}\n${instructions}`
-						: description
-				}
+				content={contentType === 'recipe' ? `${ingredients}\n${instructions}` : description}
 				description={description}
 				excerpt={excerpt}
 				focusKeyword={post.focus_keyword}
@@ -299,10 +227,7 @@ function LoadedEditor({
 	);
 }
 
-export default function AdminPostEditPage({
-	contentType,
-	id,
-}) {
+export default function AdminPostEditPage({ contentType, id }) {
 	const post = useAdminPost(contentType, id);
 	const taxonomies = useAdminContentType(contentType);
 	const account = useCurrentAccount();
@@ -318,11 +243,7 @@ export default function AdminPostEditPage({
 	if (post.error || taxonomies.error || account.error) {
 		return (
 			<main className="p-6">
-				<p role="alert">
-					{post.error?.message ||
-						taxonomies.error?.message ||
-						account.error?.message}
-				</p>
+				<p role="alert">{post.error?.message || taxonomies.error?.message || account.error?.message}</p>
 			</main>
 		);
 	}

@@ -2,11 +2,7 @@ import { data, Outlet } from 'react-router';
 
 import AdminBar from '../components/admin/AdminBar';
 import SiteHeader from '../components/SiteHeader';
-import {
-	normalizeCurrentAccount,
-	unauthenticatedAccount,
-	useCurrentAccount,
-} from '../query/currentAccountQuery';
+import { normalizeCurrentAccount, unauthenticatedAccount, useCurrentAccount } from '../query/currentAccountQuery';
 import { firstPathSegment } from '#shared/contentLanguages.js';
 import { applicationServicesContext, principalContext } from '#framework/contexts';
 
@@ -26,9 +22,7 @@ export async function loader({ context, request }) {
 		{ language: { ...config, locale }, principal },
 		{
 			headers: {
-				'Cache-Control': principal.authenticated
-					? 'private, no-store'
-					: 'public, max-age=0, must-revalidate',
+				'Cache-Control': principal.authenticated ? 'private, no-store' : 'public, max-age=0, must-revalidate',
 				Vary: 'Cookie',
 			},
 		},
@@ -36,9 +30,7 @@ export async function loader({ context, request }) {
 }
 
 export default function PublicLayout({ loaderData }) {
-	const initialAccount = loaderData.principal.authenticated
-		? normalizeCurrentAccount(loaderData.principal)
-		: unauthenticatedAccount;
+	const initialAccount = loaderData.principal.authenticated ? normalizeCurrentAccount(loaderData.principal) : unauthenticatedAccount;
 	const { data: account } = useCurrentAccount({ initialData: () => initialAccount });
 
 	return (

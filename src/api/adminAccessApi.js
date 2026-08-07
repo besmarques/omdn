@@ -1,7 +1,6 @@
 import { requestApi } from './authApi';
 
-export const getAdminUsers = () =>
-	requestApi('/api/admin/users');
+export const getAdminUsers = () => requestApi('/api/admin/users');
 
 export const createAdminUser = (user) =>
 	requestApi('/api/admin/users', {
@@ -15,8 +14,7 @@ export const updateAdminUser = ({ id, ...user }) =>
 		method: 'PUT',
 	});
 
-export const getAdminRoles = () =>
-	requestApi('/api/admin/roles');
+export const getAdminRoles = () => requestApi('/api/admin/roles');
 
 export const createAdminRole = (role) =>
 	requestApi('/api/admin/roles', {

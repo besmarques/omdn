@@ -69,7 +69,7 @@ describe('Express application construction', () => {
 		expect(response.status).toBe(200);
 		expect(response.headers['cache-control']).toBeUndefined();
 		expect(response.headers['x-content-type-options']).toBe('nosniff');
-                expect(sessionMiddleware).not.toHaveBeenCalled();
+		expect(sessionMiddleware).not.toHaveBeenCalled();
 	});
 
 	it('preserves correlation IDs when an API route fails', async () => {

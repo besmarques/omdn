@@ -37,46 +37,27 @@ describe('media settings variant regeneration', () => {
 
 		const nextSettings = {
 			...baseSettings,
-			imageSizes: [
-				...baseSettings.imageSizes,
-				medium,
-			],
+			imageSizes: [...baseSettings.imageSizes, medium],
 		};
 
 		const repository = {
-			getSettings: vi
-				.fn()
-				.mockResolvedValue(baseSettings),
+			getSettings: vi.fn().mockResolvedValue(baseSettings),
 
-			getVariantSyncSnapshot: vi
-				.fn()
-				.mockResolvedValue({
-					maxAssetId: 42,
-					totalAssets: 18,
-				}),
+			getVariantSyncSnapshot: vi.fn().mockResolvedValue({
+				maxAssetId: 42,
+				totalAssets: 18,
+			}),
 
-			updateSettings: vi
-				.fn()
-				.mockResolvedValue(nextSettings),
+			updateSettings: vi.fn().mockResolvedValue(nextSettings),
 		};
 
 		const storage = createStorage();
 
-		const result = await createMediaService(
-			repository,
-			storage,
-		).updateSettings(nextSettings, 7);
+		const result = await createMediaService(repository, storage).updateSettings(nextSettings, 7);
 
-		expect(
-			repository.updateSettings,
-		).toHaveBeenCalledWith(
-			nextSettings,
-			7,
-		);
+		expect(repository.updateSettings).toHaveBeenCalledWith(nextSettings, 7);
 
-		expect(
-			repository.getVariantSyncSnapshot,
-		).toHaveBeenCalledOnce();
+		expect(repository.getVariantSyncSnapshot).toHaveBeenCalledOnce();
 
 		expect(result).toEqual({
 			settings: nextSettings,
@@ -107,28 +88,19 @@ describe('media settings variant regeneration', () => {
 		};
 
 		const repository = {
-			getSettings: vi
-				.fn()
-				.mockResolvedValue(baseSettings),
+			getSettings: vi.fn().mockResolvedValue(baseSettings),
 
-			getVariantSyncSnapshot: vi
-				.fn()
-				.mockResolvedValue({
-					maxAssetId: 8,
-					totalAssets: 3,
-				}),
+			getVariantSyncSnapshot: vi.fn().mockResolvedValue({
+				maxAssetId: 8,
+				totalAssets: 3,
+			}),
 
-			updateSettings: vi
-				.fn()
-				.mockResolvedValue(nextSettings),
+			updateSettings: vi.fn().mockResolvedValue(nextSettings),
 		};
 
 		const storage = createStorage();
 
-		const result = await createMediaService(
-			repository,
-			storage,
-		).updateSettings(nextSettings, 7);
+		const result = await createMediaService(repository, storage).updateSettings(nextSettings, 7);
 
 		expect(result.sync).toEqual({
 			generate: [thumbnail],
@@ -156,28 +128,19 @@ describe('media settings variant regeneration', () => {
 		};
 
 		const repository = {
-			getSettings: vi
-				.fn()
-				.mockResolvedValue(previousSettings),
+			getSettings: vi.fn().mockResolvedValue(previousSettings),
 
-			getVariantSyncSnapshot: vi
-				.fn()
-				.mockResolvedValue({
-					maxAssetId: 25,
-					totalAssets: 9,
-				}),
+			getVariantSyncSnapshot: vi.fn().mockResolvedValue({
+				maxAssetId: 25,
+				totalAssets: 9,
+			}),
 
-			updateSettings: vi
-				.fn()
-				.mockResolvedValue(baseSettings),
+			updateSettings: vi.fn().mockResolvedValue(baseSettings),
 		};
 
 		const storage = createStorage();
 
-		const result = await createMediaService(
-			repository,
-			storage,
-		).updateSettings(baseSettings, 7);
+		const result = await createMediaService(repository, storage).updateSettings(baseSettings, 7);
 
 		expect(result.sync).toEqual({
 			generate: [],
@@ -192,27 +155,18 @@ describe('media settings variant regeneration', () => {
 
 	it('does not create a background sync plan when image sizes did not change', async () => {
 		const repository = {
-			getSettings: vi
-				.fn()
-				.mockResolvedValue(baseSettings),
+			getSettings: vi.fn().mockResolvedValue(baseSettings),
 
 			getVariantSyncSnapshot: vi.fn(),
 
-			updateSettings: vi
-				.fn()
-				.mockResolvedValue(baseSettings),
+			updateSettings: vi.fn().mockResolvedValue(baseSettings),
 		};
 
 		const storage = createStorage();
 
-		const result = await createMediaService(
-			repository,
-			storage,
-		).updateSettings(baseSettings, 7);
+		const result = await createMediaService(repository, storage).updateSettings(baseSettings, 7);
 
-		expect(
-			repository.getVariantSyncSnapshot,
-		).not.toHaveBeenCalled();
+		expect(repository.getVariantSyncSnapshot).not.toHaveBeenCalled();
 
 		expect(result).toEqual({
 			settings: baseSettings,

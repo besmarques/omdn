@@ -60,7 +60,8 @@ export default function createEditPostController(repository, normalizers, { lang
 	async function update(req, res, next) {
 		const schema = schemas[req.params.contentType];
 		if (!schema) return res.status(404).json({ status: false, message: 'Content type not found' });
-		const { expectedLockVersion, locale: _locale, ...body } = req.body ?? {};
+		const { expectedLockVersion, ...body } = req.body ?? {};
+		delete body.locale;
 		const validation = schema.safeParse(body);
 		if (!validation.success || !Number.isSafeInteger(expectedLockVersion) || expectedLockVersion < 1)
 			return res.status(400).json({
@@ -80,7 +81,8 @@ export default function createEditPostController(repository, normalizers, { lang
 			return res.json({ status: true, data: result });
 		} catch (error) {
 			if (error.code === 'EDIT_CONFLICT') return res.status(409).json({ status: false, message: error.message });
-			if (error.code === 'ER_DUP_ENTRY') return res.status(409).json({ status: false, message: 'That slug is already in use in this language' });
+			if (error.code === 'ER_DUP_ENTRY')
+				return res.status(409).json({ status: false, message: 'That slug is already in use in this language' });
 			if (error instanceof RangeError || error instanceof TypeError) return res.status(400).json({ status: false, message: error.message });
 			return next(error);
 		}

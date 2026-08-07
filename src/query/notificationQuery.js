@@ -1,9 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-	getNotifications,
-	markAllNotificationsRead,
-	markNotification,
-} from '../api/notificationApi';
+import { getNotifications, markAllNotificationsRead, markNotification } from '../api/notificationApi';
 
 export const notificationsQueryKey = Object.freeze(['notifications']);
 

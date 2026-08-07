@@ -1,19 +1,12 @@
-const safeMethods = new Set([
-	'GET',
-	'HEAD',
-	'OPTIONS',
-]);
+const safeMethods = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 const authenticationLossListeners = new Set();
 let csrfToken;
 
-export function subscribeToAuthenticationLoss(
-	listener,
-) {
+export function subscribeToAuthenticationLoss(listener) {
 	authenticationLossListeners.add(listener);
 
-	return () =>
-		authenticationLossListeners.delete(listener);
+	return () => authenticationLossListeners.delete(listener);
 }
 
 function notifyAuthenticationLoss() {
@@ -30,9 +23,7 @@ async function readResponse(response) {
 		try {
 			body = JSON.parse(responseText);
 		} catch {
-			throw new Error(
-				`The server returned an unreadable response (HTTP ${response.status})`,
-			);
+			throw new Error(`The server returned an unreadable response (HTTP ${response.status})`);
 		}
 	}
 
@@ -58,14 +49,8 @@ async function getCsrfToken() {
 	const result = await readResponse(response);
 	const issuedToken = result.body?.data?.csrfToken;
 
-	if (
-		!result.ok ||
-		typeof issuedToken !== 'string'
-	) {
-		throw new Error(
-			result.body?.message ??
-				'Unable to establish request security',
-		);
+	if (!result.ok || typeof issuedToken !== 'string') {
+		throw new Error(result.body?.message ?? 'Unable to establish request security');
 	}
 
 	csrfToken = issuedToken;
@@ -73,22 +58,12 @@ async function getCsrfToken() {
 	return csrfToken;
 }
 
-export async function requestApi(
-	path,
-	options = {},
-	retryCsrf = true,
-) {
-	const method = String(
-		options.method ?? 'GET',
-	).toUpperCase();
+export async function requestApi(path, options = {}, retryCsrf = true) {
+	const method = String(options.method ?? 'GET').toUpperCase();
 
-	const multipart =
-		typeof FormData !== 'undefined' &&
-		options.body instanceof FormData;
+	const multipart = typeof FormData !== 'undefined' && options.body instanceof FormData;
 
-	const requestToken = safeMethods.has(method)
-		? null
-		: await getCsrfToken();
+	const requestToken = safeMethods.has(method) ? null : await getCsrfToken();
 
 	const response = await fetch(path, {
 		credentials: 'include',
@@ -98,8 +73,7 @@ export async function requestApi(
 			...(options.body === undefined || multipart
 				? {}
 				: {
-						'content-type':
-							'application/json',
+						'content-type': 'application/json',
 					}),
 			...(requestToken
 				? {
@@ -112,11 +86,7 @@ export async function requestApi(
 
 	const result = await readResponse(response);
 
-	if (
-		result.status === 403 &&
-		result.body?.code === 'CSRF_TOKEN_INVALID' &&
-		retryCsrf
-	) {
+	if (result.status === 403 && result.body?.code === 'CSRF_TOKEN_INVALID' && retryCsrf) {
 		csrfToken = undefined;
 		return requestApi(path, options, false);
 	}
@@ -142,13 +112,10 @@ export async function login(credentials) {
 }
 
 export async function verifyTotpLogin(code) {
-	const result = await requestApi(
-		'/api/auth/totp/login/verify',
-		{
-			method: 'POST',
-			body: JSON.stringify({ code }),
-		},
-	);
+	const result = await requestApi('/api/auth/totp/login/verify', {
+		method: 'POST',
+		body: JSON.stringify({ code }),
+	});
 
 	if (result.ok) {
 		csrfToken = undefined;
@@ -200,13 +167,10 @@ export function enableTotp(code) {
 }
 
 export function regenerateTotpRecoveryCodes(code) {
-	return requestApi(
-		'/api/auth/totp/recovery-codes/regenerate',
-		{
-			method: 'POST',
-			body: JSON.stringify({ code }),
-		},
-	);
+	return requestApi('/api/auth/totp/recovery-codes/regenerate', {
+		method: 'POST',
+		body: JSON.stringify({ code }),
+	});
 }
 
 export function disableTotp({ code, password }) {

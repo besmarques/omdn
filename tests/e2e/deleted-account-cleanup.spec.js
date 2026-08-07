@@ -26,10 +26,7 @@ test('purges an expired deleted user who owns content', async () => {
 				CURRENT_TIMESTAMP(3),
 				'2000-01-01 00:00:00.000'
 			)`,
-			[
-				'deleted-content-owner@example.com',
-				'Deleted Content Owner',
-			],
+			['deleted-content-owner@example.com', 'Deleted Content Owner'],
 		);
 
 		userId = userResult.insertId;
@@ -39,10 +36,7 @@ test('purges an expired deleted user who owns content', async () => {
 				user_id,
 				display_name
 			) VALUES (?, ?)`,
-			[
-				userId,
-				'Deleted Content Owner',
-			],
+			[userId, 'Deleted Content Owner'],
 		);
 
 		authorId = authorResult.insertId;
@@ -63,20 +57,14 @@ test('purges an expired deleted user who owns content', async () => {
 				'private',
 				'2000-01-01 00:00:00.000'
 			)`,
-			[
-				userId,
-				authorId,
-			],
+			[userId, authorId],
 		);
 
 		postId = postResult.insertId;
 
-		const repository =
-			createDeletedAccountCleanupRepository(database);
+		const repository = createDeletedAccountCleanupRepository(database);
 
-		await expect(
-			repository.purgeExpiredDeletedUsers(1),
-		).resolves.toBe(1);
+		await expect(repository.purgeExpiredDeletedUsers(1)).resolves.toBe(1);
 
 		const [[remainingUser]] = await database.execute(
 			`SELECT COUNT(*) AS total
@@ -104,24 +92,15 @@ test('purges an expired deleted user who owns content', async () => {
 		expect(Number(remainingPost.total)).toBe(0);
 	} finally {
 		if (postId) {
-			await database.execute(
-				`DELETE FROM posts WHERE id = ?`,
-				[postId],
-			);
+			await database.execute(`DELETE FROM posts WHERE id = ?`, [postId]);
 		}
 
 		if (authorId) {
-			await database.execute(
-				`DELETE FROM authors WHERE id = ?`,
-				[authorId],
-			);
+			await database.execute(`DELETE FROM authors WHERE id = ?`, [authorId]);
 		}
 
 		if (userId) {
-			await database.execute(
-				`DELETE FROM users WHERE id = ?`,
-				[userId],
-			);
+			await database.execute(`DELETE FROM users WHERE id = ?`, [userId]);
 		}
 
 		await database.end();

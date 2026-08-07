@@ -9,19 +9,12 @@ function requireData(result, message) {
 }
 
 export async function getArticle(slug, language) {
-	return requireData(
-		await requestApi(
-			contentApiPath(`/articles/${encodeURIComponent(slug)}`, language),
-		),
-		'Unable to load the article',
-	);
+	return requireData(await requestApi(contentApiPath(`/articles/${encodeURIComponent(slug)}`, language)), 'Unable to load the article');
 }
 
 export async function getArticleArchivePage(page, language) {
 	return requireData(
-		await requestApi(
-			`${contentApiPath('/articles/archive', language)}?page=${encodeURIComponent(page)}`,
-		),
+		await requestApi(`${contentApiPath('/articles/archive', language)}?page=${encodeURIComponent(page)}`),
 		'Unable to load articles',
 	);
 }

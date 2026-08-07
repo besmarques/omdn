@@ -2,15 +2,7 @@ function escapeRegExp(value) {
 	return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-export function sanitizeName(
-	value,
-	{
-		fallback = 'item',
-		lowercase = true,
-		maxLength = 120,
-		separator = '-',
-	} = {},
-) {
+export function sanitizeName(value, { fallback = 'item', lowercase = true, maxLength = 120, separator = '-' } = {}) {
 	const safeSeparator = String(separator || '-').slice(0, 1) || '-';
 	const escapedSeparator = escapeRegExp(safeSeparator);
 
@@ -51,15 +43,7 @@ export function sanitizeName(
 	return lowercase ? (safeFallback || 'item').toLowerCase() : safeFallback || 'item';
 }
 
-export function sanitizeFilename(
-	value,
-	{
-		extension,
-		fallback = 'file',
-		maxLength = 255,
-		separator = '-',
-	} = {},
-) {
+export function sanitizeFilename(value, { extension, fallback = 'file', maxLength = 255, separator = '-' } = {}) {
 	const source = String(value ?? '').trim();
 	const dotIndex = source.lastIndexOf('.');
 	const sourceBase = dotIndex > 0 ? source.slice(0, dotIndex) : source;
@@ -80,4 +64,3 @@ export function sanitizeFilename(
 
 	return cleanedExtension ? `${cleanedBase}.${cleanedExtension}` : cleanedBase;
 }
-

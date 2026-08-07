@@ -20,9 +20,7 @@ function parseIngredients(value) {
 		.map((line) => line.trim())
 		.filter(Boolean)
 		.map((line, index) => {
-			const [quantity, unit, ...nameParts] = line
-				.split('|')
-				.map((part) => part.trim());
+			const [quantity, unit, ...nameParts] = line.split('|').map((part) => part.trim());
 
 			return {
 				id: `ingredient-${index + 1}`,
@@ -49,35 +47,20 @@ function plainTextFromHtml(value) {
 
 	container.innerHTML = value;
 
-	return (container.textContent ?? '')
-		.replace(/\s+/gu, ' ')
-		.trim();
+	return (container.textContent ?? '').replace(/\s+/gu, ' ').trim();
 }
 
-export default function AdminRecipeCreatePage({
-	canPublish,
-	languageConfig,
-}) {
+export default function AdminRecipeCreatePage({ canPublish, languageConfig }) {
 	const createRecipeMutation = useCreateRecipeMutation();
-	const { data: contentTypeData } =
-		useAdminContentType('recipe');
+	const { data: contentTypeData } = useAdminContentType('recipe');
 
-	const {
-		errors,
-		message,
-		run,
-		setErrors,
-		setMessage,
-		submitting,
-	} = useAsyncAction();
+	const { errors, message, run, setErrors, setMessage, submitting } = useAsyncAction();
 
-	const [publication, setPublication] =
-		useState('draft');
+	const [publication, setPublication] = useState('draft');
 	const [title, setTitle] = useState('');
 	const [slug, setSlug] = useState('');
 	const [description, setDescription] = useState('');
-	const [descriptionHtml, setDescriptionHtml] =
-		useState('');
+	const [descriptionHtml, setDescriptionHtml] = useState('');
 	const [excerpt, setExcerpt] = useState('');
 	const [ingredients, setIngredients] = useState('');
 	const [instructions, setInstructions] = useState('');
@@ -90,10 +73,8 @@ export default function AdminRecipeCreatePage({
 	const typeFieldProps = {
 		ingredients,
 		instructions,
-		onIngredientsChange: (event) =>
-			setIngredients(event.target.value),
-		onInstructionsChange: (event) =>
-			setInstructions(event.target.value),
+		onIngredientsChange: (event) => setIngredients(event.target.value),
+		onInstructionsChange: (event) => setInstructions(event.target.value),
 	};
 
 	async function handleSubmit(event) {
@@ -106,39 +87,24 @@ export default function AdminRecipeCreatePage({
 			createRecipeMutation.mutateAsync({
 				...(form.get('categoryId')
 					? {
-							categoryId: Number(
-								form.get('categoryId'),
-							),
+							categoryId: Number(form.get('categoryId')),
 						}
 					: {}),
-				cookMinutes: Number(
-					form.get('cookMinutes'),
-				),
+				cookMinutes: Number(form.get('cookMinutes')),
 				description: form.get('description'),
 				descriptionHtml: form.get('descriptionHtml'),
 				difficulty: form.get('difficulty'),
 				excerpt: form.get('excerpt'),
-				ingredients: parseIngredients(
-					form.get('ingredients'),
-				),
-				instructions: parseInstructions(
-					form.get('instructions'),
-				),
+				ingredients: parseIngredients(form.get('ingredients')),
+				instructions: parseInstructions(form.get('instructions')),
 				isPillar: form.get('isPillar') === 'on',
 				locale,
 				media,
-				prepMinutes: Number(
-					form.get('prepMinutes'),
-				),
-				publication: canPublish
-					? form.get('publication')
-					: 'draft',
-				...(canPublish &&
-				form.get('publication') === 'schedule'
+				prepMinutes: Number(form.get('prepMinutes')),
+				publication: canPublish ? form.get('publication') : 'draft',
+				...(canPublish && form.get('publication') === 'schedule'
 					? {
-							publishAt: new Date(
-								form.get('publishAt'),
-							).toISOString(),
+							publishAt: new Date(form.get('publishAt')).toISOString(),
 						}
 					: {}),
 				seo: {
@@ -150,9 +116,7 @@ export default function AdminRecipeCreatePage({
 				tagIds: form.getAll('tagIds').map(Number),
 				title: form.get('title'),
 				yield: {
-					quantity: Number(
-						form.get('yieldQuantity'),
-					),
+					quantity: Number(form.get('yieldQuantity')),
 					unit: form.get('yieldUnit'),
 				},
 			}),
@@ -164,29 +128,20 @@ export default function AdminRecipeCreatePage({
 
 		if (!result.ok) {
 			setErrors(result.body?.errors ?? {});
-			setMessage(
-				result.body?.message ??
-					'Unable to create recipe',
-			);
+			setMessage(result.body?.message ?? 'Unable to create recipe');
 			return;
 		}
 
 		if (result.body.data.publication === 'publish') {
 			globalThis.location.assign(
-				localizedContentTypePath(
-					{ ...languageConfig, locale: result.body.data.locale },
-					'recipe',
-					result.body.data.slug,
-				),
+				localizedContentTypePath({ ...languageConfig, locale: result.body.data.locale }, 'recipe', result.body.data.slug),
 			);
 			return;
 		}
 
 		setMessage(
 			result.body.data.publication === 'schedule'
-				? `Recipe scheduled for ${new Date(
-						result.body.data.publishAt,
-					).toLocaleString()}`
+				? `Recipe scheduled for ${new Date(result.body.data.publishAt).toLocaleString()}`
 				: `Draft created with ID ${result.body.data.id}`,
 		);
 
@@ -215,34 +170,19 @@ export default function AdminRecipeCreatePage({
 			title="Add recipe"
 			sidebar={
 				<>
-					<NewPostLanguageField
-						languageConfig={languageConfig}
-						locale={locale}
-						onLocaleChange={(event) => setLocale(event.target.value)}
-					/>
+					<NewPostLanguageField languageConfig={languageConfig} locale={locale} onLocaleChange={(event) => setLocale(event.target.value)} />
 
 					<PostEditorSidebarFields
 						canPublish={canPublish}
-						categories={
-							contentTypeData?.categories ?? []
-						}
-						onPublicationChange={(event) =>
-							setPublication(event.target.value)
-						}
+						categories={contentTypeData?.categories ?? []}
+						onPublicationChange={(event) => setPublication(event.target.value)}
 						publication={publication}
 						tags={contentTypeData?.tags ?? []}
 					/>
 
-					<PostTypeEditorFields
-						componentProps={typeFieldProps}
-						contentType="recipe"
-						placement="sidebar"
-					/>
+					<PostTypeEditorFields componentProps={typeFieldProps} contentType="recipe" placement="sidebar" />
 
-					<PostMediaFields
-						onChange={setMedia}
-						value={media}
-					/>
+					<PostMediaFields onChange={setMedia} value={media} />
 				</>
 			}
 		>
@@ -252,39 +192,23 @@ export default function AdminRecipeCreatePage({
 				excerpt={excerpt}
 				onDescriptionHtmlChange={(value) => {
 					setDescriptionHtml(value);
-					setDescription(
-						plainTextFromHtml(value),
-					);
+					setDescription(plainTextFromHtml(value));
 				}}
-				onExcerptChange={(event) =>
-					setExcerpt(event.target.value)
-				}
-				onSlugChange={(event) =>
-					setSlug(event.target.value)
-				}
-				onTitleChange={(event) =>
-					setTitle(event.target.value)
-				}
+				onExcerptChange={(event) => setExcerpt(event.target.value)}
+				onSlugChange={(event) => setSlug(event.target.value)}
+				onTitleChange={(event) => setTitle(event.target.value)}
 				slug={slug}
 				title={title}
 			/>
 
-			<PostTypeEditorFields
-				componentProps={typeFieldProps}
-				contentType="recipe"
-				placement="main"
-			/>
+			<PostTypeEditorFields componentProps={typeFieldProps} contentType="recipe" placement="main" />
 
 			<SeoEditor
 				key={formVersion}
 				content={`${ingredients}\n${instructions}`}
 				description={description}
 				excerpt={excerpt}
-				path={localizedContentTypePath(
-					{ ...languageConfig, locale },
-					'recipe',
-					slug || 'generated-slug',
-				)}
+				path={localizedContentTypePath({ ...languageConfig, locale }, 'recipe', slug || 'generated-slug')}
 				title={title}
 				type="recipe"
 			/>

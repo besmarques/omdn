@@ -24,16 +24,9 @@ import createAuthEventMiddleware from '#server/modules/auth/shared/events/authEv
 import createAuthEventRepository from '#server/modules/auth/shared/events/authEventRepository';
 import createAuthEventService from '#server/modules/auth/shared/events/authEventService';
 
-function createOutcomeAudit({
-	authEvent,
-	failureEvent,
-	successEvent,
-}) {
+function createOutcomeAudit({ authEvent, failureEvent, successEvent }) {
 	return authEvent({
-		eventType: ({ statusCode }) =>
-			statusCode < 400
-				? successEvent
-				: failureEvent,
+		eventType: ({ statusCode }) => (statusCode < 400 ? successEvent : failureEvent),
 
 		metadata: ({ res, statusCode }) => ({
 			statusCode,
@@ -43,78 +36,44 @@ function createOutcomeAudit({
 	});
 }
 
-export default function createAccountModule(
-	db,
-	createRateLimitStore,
-	providedAuthEventService,
-	config,
-) {
-	const credentialsRepository =
-		createCredentialsRepository(db);
+export default function createAccountModule(db, createRateLimitStore, providedAuthEventService, config) {
+	const credentialsRepository = createCredentialsRepository(db);
 
-	const sessionRepository =
-		createSessionRepository(db);
+	const sessionRepository = createSessionRepository(db);
 
 	const withConnection = createWithConnection(db);
 
-	const { decryptTotpSecret } =
-		config?.totpEncryptionKey
-			? createTotpEncryption(
-					config.totpEncryptionKey,
-				)
-			: {
-					decryptTotpSecret:
-						defaultDecryptTotpSecret,
-				};
+	const { decryptTotpSecret } = config?.totpEncryptionKey
+		? createTotpEncryption(config.totpEncryptionKey)
+		: {
+				decryptTotpSecret: defaultDecryptTotpSecret,
+			};
 
-	const deleteAccountRepository =
-		createDeleteAccountRepository(db);
+	const deleteAccountRepository = createDeleteAccountRepository(db);
 
-	const authEventRepository =
-		createAuthEventRepository(db);
+	const authEventRepository = createAuthEventRepository(db);
 
-	const authEventService =
-		providedAuthEventService ??
-		createAuthEventService(authEventRepository);
+	const authEventService = providedAuthEventService ?? createAuthEventService(authEventRepository);
 
-	const authEvent =
-		createAuthEventMiddleware(authEventService);
+	const authEvent = createAuthEventMiddleware(authEventService);
 
-	const changePasswordService =
-		createChangePasswordService({
-			credentialsRepository,
-			sessionRepository,
-			withConnection,
-		});
+	const changePasswordService = createChangePasswordService({
+		credentialsRepository,
+		sessionRepository,
+		withConnection,
+	});
 
-	const changePasswordController =
-		createChangePasswordController(
-			changePasswordService,
-		);
+	const changePasswordController = createChangePasswordController(changePasswordService);
 
-	const deleteAccountService =
-		createDeleteAccountService(
-			deleteAccountRepository,
-			decryptTotpSecret,
-		);
+	const deleteAccountService = createDeleteAccountService(deleteAccountRepository, decryptTotpSecret);
 
-	const deleteAccountController =
-		createDeleteAccountController(
-			deleteAccountService,
-			config?.appEnvironment ?? 'test',
-		);
+	const deleteAccountController = createDeleteAccountController(deleteAccountService, config?.appEnvironment ?? 'test');
 
-	const getCurrentAccountService =
-		createGetCurrentAccountService();
+	const getCurrentAccountService = createGetCurrentAccountService();
 
-	const getCurrentAccountController =
-		createGetCurrentAccountController(
-			getCurrentAccountService,
-		);
+	const getCurrentAccountController = createGetCurrentAccountController(getCurrentAccountService);
 
-	const profileController = createProfileController(
-		createProfileRepository(db),
-	);
+	const profileController = createProfileController(createProfileRepository(db));
 
 	const changePasswordAudit = createOutcomeAudit({
 		authEvent,

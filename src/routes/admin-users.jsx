@@ -2,10 +2,7 @@ import { redirect } from 'react-router';
 
 import AdminUsersPage from '../pages/AdminUsersPage';
 
-import {
-	applicationServicesContext,
-	principalContext,
-} from '#framework/contexts';
+import { applicationServicesContext, principalContext } from '#framework/contexts';
 
 export async function loader({ context }) {
 	const principal = context.get(principalContext);
@@ -14,9 +11,7 @@ export async function loader({ context }) {
 		throw redirect('/admin');
 	}
 
-	const { adminAccess } = context.get(
-		applicationServicesContext,
-	);
+	const { adminAccess } = context.get(applicationServicesContext);
 
 	return {
 		currentUserId: Number(principal.user.id),
@@ -25,10 +20,5 @@ export async function loader({ context }) {
 }
 
 export default function AdminUsersRoute({ loaderData }) {
-	return (
-		<AdminUsersPage
-			currentUserId={loaderData.currentUserId}
-			initialDirectory={loaderData.directory}
-		/>
-	);
+	return <AdminUsersPage currentUserId={loaderData.currentUserId} initialDirectory={loaderData.directory} />;
 }

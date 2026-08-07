@@ -16,9 +16,7 @@ export function getPostTypeEditorDefinition(contentType) {
 	const definition = postTypeEditorRegistry[contentType];
 
 	if (!definition) {
-		throw new TypeError(
-			`Unsupported post editor content type: ${contentType}`,
-		);
+		throw new TypeError(`Unsupported post editor content type: ${contentType}`);
 	}
 
 	return definition;

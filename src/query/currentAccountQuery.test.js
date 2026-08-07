@@ -1,10 +1,4 @@
-import {
-	beforeEach,
-	describe,
-	expect,
-	it,
-	vi,
-} from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../api/authApi', () => ({
 	getCurrentAccount: vi.fn(),
@@ -13,12 +7,7 @@ vi.mock('../api/authApi', () => ({
 
 import { getCurrentAccount } from '../api/authApi';
 
-import {
-	currentAccountQueryKey,
-	currentAccountQueryOptions,
-	normalizeCurrentAccount,
-	unauthenticatedAccount,
-} from './currentAccountQuery';
+import { currentAccountQueryKey, currentAccountQueryOptions, normalizeCurrentAccount, unauthenticatedAccount } from './currentAccountQuery';
 
 describe('current account query', () => {
 	beforeEach(() => {
@@ -68,13 +57,9 @@ describe('current account query', () => {
 	it('uses one stable key and does not become stale automatically', () => {
 		const options = currentAccountQueryOptions();
 
-		expect(options.queryKey).toBe(
-			currentAccountQueryKey,
-		);
+		expect(options.queryKey).toBe(currentAccountQueryKey);
 
-		expect(options.staleTime).toBe(
-			Number.POSITIVE_INFINITY,
-		);
+		expect(options.staleTime).toBe(Number.POSITIVE_INFINITY);
 	});
 
 	it('returns an unauthenticated snapshot for HTTP 401', async () => {
@@ -86,9 +71,7 @@ describe('current account query', () => {
 			},
 		});
 
-		await expect(
-			currentAccountQueryOptions().queryFn(),
-		).resolves.toBe(unauthenticatedAccount);
+		await expect(currentAccountQueryOptions().queryFn()).resolves.toBe(unauthenticatedAccount);
 	});
 
 	it('rejects other API failures', async () => {
@@ -100,8 +83,6 @@ describe('current account query', () => {
 			},
 		});
 
-		await expect(
-			currentAccountQueryOptions().queryFn(),
-		).rejects.toThrow('Account lookup failed');
+		await expect(currentAccountQueryOptions().queryFn()).rejects.toThrow('Account lookup failed');
 	});
 });

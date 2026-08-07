@@ -7,9 +7,7 @@ const roleIdsSchema = z
 	.min(1)
 	.transform((values) => [...new Set(values)]);
 
-const permissionIdsSchema = z
-	.array(z.number().int().positive())
-	.transform((values) => [...new Set(values)]);
+const permissionIdsSchema = z.array(z.number().int().positive()).transform((values) => [...new Set(values)]);
 
 const createUserSchema = z
 	.object({
@@ -58,23 +56,11 @@ function invalidResponse(res, validation, message) {
 
 function knownErrorResponse(error, res) {
 	const responses = {
-		ADMINISTRATOR_PERMISSIONS_REQUIRED: [
-			409,
-			'Administrator must keep users, roles, and settings management permissions',
-		],
-		INVALID_PERMISSION_IDS: [
-			400,
-			'One or more selected permissions do not exist',
-		],
-		INVALID_ROLE_IDS: [
-			400,
-			'One or more selected roles do not exist',
-		],
+		ADMINISTRATOR_PERMISSIONS_REQUIRED: [409, 'Administrator must keep users, roles, and settings management permissions'],
+		INVALID_PERMISSION_IDS: [400, 'One or more selected permissions do not exist'],
+		INVALID_ROLE_IDS: [400, 'One or more selected roles do not exist'],
 		ROLE_NOT_FOUND: [404, 'Role not found'],
-		SELF_MANAGEMENT_FORBIDDEN: [
-			400,
-			'Use the Profile page to manage your own account',
-		],
+		SELF_MANAGEMENT_FORBIDDEN: [400, 'Use the Profile page to manage your own account'],
 		USER_NOT_FOUND: [404, 'User not found'],
 	};
 
@@ -103,11 +89,7 @@ export default function createAdminAccessController(service) {
 			const validation = createRoleSchema.safeParse(req.body);
 
 			if (!validation.success) {
-				return invalidResponse(
-					res,
-					validation,
-					'Invalid role data',
-				);
+				return invalidResponse(res, validation, 'Invalid role data');
 			}
 
 			try {
@@ -126,18 +108,11 @@ export default function createAdminAccessController(service) {
 			const validation = createUserSchema.safeParse(req.body);
 
 			if (!validation.success) {
-				return invalidResponse(
-					res,
-					validation,
-					'Invalid user data',
-				);
+				return invalidResponse(res, validation, 'Invalid user data');
 			}
 
 			try {
-				const data = await service.createUser(
-					validation.data,
-					Number(req.auth.user.id),
-				);
+				const data = await service.createUser(validation.data, Number(req.auth.user.id));
 
 				return res.status(201).json({
 					data,
@@ -184,10 +159,7 @@ export default function createAdminAccessController(service) {
 
 			try {
 				return res.json({
-					data: await service.updateRole(
-						id.data,
-						validation.data,
-					),
+					data: await service.updateRole(id.data, validation.data),
 					message: 'Role updated',
 					status: true,
 				});
@@ -209,11 +181,7 @@ export default function createAdminAccessController(service) {
 
 			try {
 				return res.json({
-					data: await service.updateUser(
-						id.data,
-						validation.data,
-						Number(req.auth.user.id),
-					),
+					data: await service.updateUser(id.data, validation.data, Number(req.auth.user.id)),
 					message: 'User updated',
 					status: true,
 				});

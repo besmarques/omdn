@@ -1,8 +1,5 @@
 import { Link } from 'react-router';
-import {
-	localizeContentPath,
-	localizedContentTypePath,
-} from '#shared/contentLanguages.js';
+import { localizeContentPath, localizedContentTypePath } from '#shared/contentLanguages.js';
 
 export default function SiteHeader({ language }) {
 	const { defaultLocale, locale } = language;

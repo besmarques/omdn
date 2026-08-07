@@ -118,20 +118,17 @@ describe('public recipe route', () => {
 			},
 		});
 
-		expect(getBySlug).toHaveBeenCalledWith(
-			'biscuits',
-			{
-				locale: 'pt',
-			},
-		);
+		expect(getBySlug).toHaveBeenCalledWith('biscuits', {
+			locale: 'pt',
+		});
 
-		expect(loaderData.canonicalUrl).toBe(
-			'https://example.com/receitas/biscuits',
-		);
+		expect(loaderData.canonicalUrl).toBe('https://example.com/receitas/biscuits');
 
-		expect(meta({
-			loaderData,
-		})).toEqual(
+		expect(
+			meta({
+				loaderData,
+			}),
+		).toEqual(
 			expect.arrayContaining([
 				{
 					title: 'Biscuits | O Melhor do Natal',
@@ -196,9 +193,7 @@ describe('public recipe route', () => {
 		});
 
 		await expect(redirectCall).rejects.toSatisfy(
-			(response) =>
-				response.status === 301 &&
-				response.headers.get('location') === '/receitas/biscuits',
+			(response) => response.status === 301 && response.headers.get('location') === '/receitas/biscuits',
 		);
 
 		await expect(missingCall).rejects.toMatchObject({

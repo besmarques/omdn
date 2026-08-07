@@ -9,17 +9,13 @@ function requireData(result, fallbackMessage) {
 }
 
 export async function getRecipe(slug, language) {
-	const result = await requestApi(
-		contentApiPath(`/recipes/${encodeURIComponent(slug)}`, language),
-	);
+	const result = await requestApi(contentApiPath(`/recipes/${encodeURIComponent(slug)}`, language));
 
 	return requireData(result, 'Unable to load the recipe');
 }
 
 export async function getRecipeArchivePage(page, language) {
-	const result = await requestApi(
-		`${contentApiPath('/recipes/archive', language)}?page=${encodeURIComponent(page)}`,
-	);
+	const result = await requestApi(`${contentApiPath('/recipes/archive', language)}?page=${encodeURIComponent(page)}`);
 
 	return requireData(result, 'Unable to load recipes');
 }

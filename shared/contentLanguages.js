@@ -43,8 +43,5 @@ export function localizedContentTypePath(language, contentType, slug = null, loc
 }
 
 export function firstPathSegment(pathname) {
-	return String(pathname)
-		.split('/')
-		.filter(Boolean)[0]
-		?.toLowerCase() ?? null;
+	return String(pathname).split('/').filter(Boolean)[0]?.toLowerCase() ?? null;
 }

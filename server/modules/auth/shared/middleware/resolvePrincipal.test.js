@@ -32,12 +32,8 @@ describe('resolvePrincipal', () => {
 						},
 					],
 				])
-				.mockResolvedValueOnce([
-					[{ slug: 'administrator' }],
-				])
-				.mockResolvedValueOnce([
-					[{ code: 'users.manage' }],
-				]),
+				.mockResolvedValueOnce([[{ slug: 'administrator' }]])
+				.mockResolvedValueOnce([[{ code: 'users.manage' }]]),
 		};
 
 		const next = vi.fn();
@@ -65,12 +61,8 @@ describe('resolvePrincipal', () => {
 			execute: vi
 				.fn()
 				.mockResolvedValueOnce([[user]])
-				.mockResolvedValueOnce([
-					[{ slug: 'administrator' }],
-				])
-				.mockResolvedValueOnce([
-					[{ code: 'users.manage' }],
-				]),
+				.mockResolvedValueOnce([[{ slug: 'administrator' }]])
+				.mockResolvedValueOnce([[{ code: 'users.manage' }]]),
 		};
 
 		const next = vi.fn();

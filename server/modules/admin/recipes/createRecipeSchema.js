@@ -9,7 +9,11 @@ const slug = z
 	.max(200)
 	.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u, 'Use a lowercase hyphenated slug');
 const lineId = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u);
-const locale = z.string().trim().toLowerCase().regex(/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/u, 'Choose a valid content language');
+const locale = z
+	.string()
+	.trim()
+	.toLowerCase()
+	.regex(/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/u, 'Choose a valid content language');
 
 export const createRecipeSchema = z
 	.object({

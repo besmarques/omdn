@@ -3,11 +3,7 @@ import { Plus, Search } from 'lucide-react';
 
 import { Button } from '../components/ui/button';
 import { useBackofficeTranslation } from '../i18n/BackofficeI18n';
-import {
-	useAdminRoles,
-	useCreateAdminRole,
-	useUpdateAdminRole,
-} from '../query/adminAccessQuery';
+import { useAdminRoles, useCreateAdminRole, useUpdateAdminRole } from '../query/adminAccessQuery';
 
 function selectedPermissionIds(permissions) {
 	return permissions.map(({ id }) => id);
@@ -17,32 +13,19 @@ function PermissionChoices({ permissions, value, onChange }) {
 	return (
 		<div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
 			{permissions.map((permission) => (
-				<label
-					className="flex items-start gap-2 rounded-md border p-3"
-					key={permission.id}
-				>
+				<label className="flex items-start gap-2 rounded-md border p-3" key={permission.id}>
 					<input
 						checked={value.includes(permission.id)}
 						className="mt-1"
 						type="checkbox"
 						onChange={() =>
-							onChange(
-								value.includes(permission.id)
-									? value.filter(
-											(id) => id !== permission.id,
-										)
-									: [...value, permission.id],
-							)
+							onChange(value.includes(permission.id) ? value.filter((id) => id !== permission.id) : [...value, permission.id])
 						}
 					/>
 
 					<span>
 						<strong>{permission.code}</strong>
-						{permission.description && (
-							<span className="block text-xs text-muted-foreground">
-								{permission.description}
-							</span>
-						)}
+						{permission.description && <span className="block text-xs text-muted-foreground">{permission.description}</span>}
 					</span>
 				</label>
 			))}
@@ -69,12 +52,7 @@ function CreateRoleForm({ permissions, onClose }) {
 				slug,
 			});
 
-			setMessage(
-				result.body?.message ??
-					(result.ok
-						? t('roles.created')
-						: t('roles.unableToSave')),
-			);
+			setMessage(result.body?.message ?? (result.ok ? t('roles.created') : t('roles.unableToSave')));
 
 			if (result.ok) {
 				onClose();
@@ -85,14 +63,9 @@ function CreateRoleForm({ permissions, onClose }) {
 	}
 
 	return (
-		<form
-			className="grid gap-4 rounded-lg border bg-card p-5"
-			onSubmit={submit}
-		>
+		<form className="grid gap-4 rounded-lg border bg-card p-5" onSubmit={submit}>
 			<div className="flex items-center justify-between gap-4">
-				<h2 className="text-xl font-semibold">
-					{t('roles.add')}
-				</h2>
+				<h2 className="text-xl font-semibold">{t('roles.add')}</h2>
 
 				<Button type="button" variant="outline" onClick={onClose}>
 					{t('common.cancel')}
@@ -119,33 +92,19 @@ function CreateRoleForm({ permissions, onClose }) {
 						pattern="[a-z][a-z0-9-]{1,49}"
 						required
 						value={slug}
-						onChange={(event) =>
-							setSlug(
-								event.target.value
-									.toLowerCase()
-									.replace(/[^a-z0-9-]/g, '-'),
-							)
-						}
+						onChange={(event) => setSlug(event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'))}
 					/>
 				</label>
 			</div>
 
 			<fieldset className="grid gap-2">
-				<legend className="font-medium">
-					{t('roles.column.permissions')}
-				</legend>
-				<PermissionChoices
-					permissions={permissions}
-					value={permissionIds}
-					onChange={setPermissionIds}
-				/>
+				<legend className="font-medium">{t('roles.column.permissions')}</legend>
+				<PermissionChoices permissions={permissions} value={permissionIds} onChange={setPermissionIds} />
 			</fieldset>
 
 			<div className="flex flex-wrap items-center gap-3">
 				<Button disabled={createRole.isPending} type="submit">
-					{createRole.isPending
-						? t('common.saving')
-						: t('common.create')}
+					{createRole.isPending ? t('common.saving') : t('common.create')}
 				</Button>
 
 				{message && <p role="status">{message}</p>}
@@ -158,9 +117,7 @@ function EditRoleForm({ role, permissions, onClose }) {
 	const t = useBackofficeTranslation();
 	const updateRole = useUpdateAdminRole();
 	const [label, setLabel] = useState(role.label);
-	const [permissionIds, setPermissionIds] = useState(
-		selectedPermissionIds(role.permissions),
-	);
+	const [permissionIds, setPermissionIds] = useState(selectedPermissionIds(role.permissions));
 	const [message, setMessage] = useState('');
 
 	async function submit(event) {
@@ -174,12 +131,7 @@ function EditRoleForm({ role, permissions, onClose }) {
 				permissionIds,
 			});
 
-			setMessage(
-				result.body?.message ??
-					(result.ok
-						? t('roles.updated')
-						: t('roles.unableToSave')),
-			);
+			setMessage(result.body?.message ?? (result.ok ? t('roles.updated') : t('roles.unableToSave')));
 
 			if (result.ok) {
 				onClose();
@@ -205,30 +157,18 @@ function EditRoleForm({ role, permissions, onClose }) {
 
 				<label className="grid gap-1">
 					<span>{t('roles.slug')}</span>
-					<input
-						className="min-h-10 rounded-md border bg-muted px-3"
-						disabled
-						value={role.slug}
-					/>
+					<input className="min-h-10 rounded-md border bg-muted px-3" disabled value={role.slug} />
 				</label>
 			</div>
 
 			<fieldset className="grid gap-2">
-				<legend className="font-medium">
-					{t('roles.column.permissions')}
-				</legend>
-				<PermissionChoices
-					permissions={permissions}
-					value={permissionIds}
-					onChange={setPermissionIds}
-				/>
+				<legend className="font-medium">{t('roles.column.permissions')}</legend>
+				<PermissionChoices permissions={permissions} value={permissionIds} onChange={setPermissionIds} />
 			</fieldset>
 
 			<div className="flex flex-wrap items-center gap-3">
 				<Button disabled={updateRole.isPending} type="submit">
-					{updateRole.isPending
-						? t('common.saving')
-						: t('common.save')}
+					{updateRole.isPending ? t('common.saving') : t('common.save')}
 				</Button>
 
 				<Button type="button" variant="outline" onClick={onClose}>
@@ -250,25 +190,19 @@ export default function AdminRolesPage({ initialDirectory }) {
 	const [creating, setCreating] = useState(false);
 	const [editingId, setEditingId] = useState(null);
 
-	const roles = rolesQuery.data?.roles ?? [];
+	const roles = rolesQuery.data?.roles;
 	const permissions = rolesQuery.data?.permissions ?? [];
 
 	const filteredRoles = useMemo(() => {
+		const availableRoles = roles ?? [];
 		const term = search.trim().toLowerCase();
 
 		if (!term) {
-			return roles;
+			return availableRoles;
 		}
 
-		return roles.filter((role) =>
-			[
-				role.label,
-				role.slug,
-				...role.permissions.flatMap((permission) => [
-					permission.code,
-					permission.description ?? '',
-				]),
-			].some((value) =>
+		return availableRoles.filter((role) =>
+			[role.label, role.slug, ...role.permissions.flatMap((permission) => [permission.code, permission.description ?? ''])].some((value) =>
 				String(value).toLowerCase().includes(term),
 			),
 		);
@@ -278,12 +212,8 @@ export default function AdminRolesPage({ initialDirectory }) {
 		<main className="grid gap-6 p-6">
 			<header className="flex flex-wrap items-start justify-between gap-4">
 				<div className="grid gap-1">
-					<h1 className="text-4xl font-bold">
-						{t('roles.title')}
-					</h1>
-					<p className="max-w-3xl text-muted-foreground">
-						{t('roles.description')}
-					</p>
+					<h1 className="text-4xl font-bold">{t('roles.title')}</h1>
+					<p className="max-w-3xl text-muted-foreground">{t('roles.description')}</p>
 				</div>
 
 				<Button
@@ -298,18 +228,11 @@ export default function AdminRolesPage({ initialDirectory }) {
 				</Button>
 			</header>
 
-			{creating && (
-				<CreateRoleForm
-					permissions={permissions}
-					onClose={() => setCreating(false)}
-				/>
-			)}
+			{creating && <CreateRoleForm permissions={permissions} onClose={() => setCreating(false)} />}
 
 			<section className="rounded-lg border bg-card p-4">
 				<label className="relative block max-w-md">
-					<span className="sr-only">
-						{t('roles.search')}
-					</span>
+					<span className="sr-only">{t('roles.search')}</span>
 					<Search
 						aria-hidden="true"
 						className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
@@ -324,9 +247,7 @@ export default function AdminRolesPage({ initialDirectory }) {
 				</label>
 			</section>
 
-			{rolesQuery.error && (
-				<p role="alert">{rolesQuery.error.message}</p>
-			)}
+			{rolesQuery.error && <p role="alert">{rolesQuery.error.message}</p>}
 
 			<section className="overflow-hidden rounded-lg border bg-card">
 				<div className="overflow-x-auto">
@@ -355,27 +276,17 @@ export default function AdminRolesPage({ initialDirectory }) {
 							{filteredRoles.map((role) => (
 								<Fragment key={role.id}>
 									<tr className="border-b last:border-0">
-										<td className="px-4 py-3 font-medium">
-											{role.label}
-										</td>
-										<td className="px-4 py-3 font-mono text-xs">
-											{role.slug}
-										</td>
-										<td className="px-4 py-3">
-											{role.userCount}
-										</td>
-										<td className="px-4 py-3">
-											{role.permissions.length}
-										</td>
+										<td className="px-4 py-3 font-medium">{role.label}</td>
+										<td className="px-4 py-3 font-mono text-xs">{role.slug}</td>
+										<td className="px-4 py-3">{role.userCount}</td>
+										<td className="px-4 py-3">{role.permissions.length}</td>
 										<td className="px-4 py-3">
 											<Button
 												type="button"
 												variant="outline"
 												onClick={() => {
 													setCreating(false);
-													setEditingId(
-														editingId === role.id ? null : role.id,
-													);
+													setEditingId(editingId === role.id ? null : role.id);
 												}}
 											>
 												{t('common.edit')}
@@ -386,11 +297,7 @@ export default function AdminRolesPage({ initialDirectory }) {
 									{editingId === role.id && (
 										<tr className="border-b bg-muted/20">
 											<td colSpan="5">
-												<EditRoleForm
-													permissions={permissions}
-													role={role}
-													onClose={() => setEditingId(null)}
-												/>
+												<EditRoleForm permissions={permissions} role={role} onClose={() => setEditingId(null)} />
 											</td>
 										</tr>
 									)}
@@ -400,11 +307,7 @@ export default function AdminRolesPage({ initialDirectory }) {
 					</table>
 				</div>
 
-				{filteredRoles.length === 0 && (
-					<p className="p-10 text-center text-muted-foreground">
-						{t('roles.empty')}
-					</p>
-				)}
+				{filteredRoles.length === 0 && <p className="p-10 text-center text-muted-foreground">{t('roles.empty')}</p>}
 			</section>
 		</main>
 	);

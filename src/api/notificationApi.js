@@ -6,5 +6,4 @@ export const markNotification = ({ id, ...state }) =>
 		body: JSON.stringify(state),
 		method: 'PATCH',
 	});
-export const markAllNotificationsRead = () =>
-	requestApi('/api/notifications/read-all', { method: 'POST' });
+export const markAllNotificationsRead = () => requestApi('/api/notifications/read-all', { method: 'POST' });

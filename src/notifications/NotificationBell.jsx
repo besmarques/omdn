@@ -17,7 +17,13 @@ export default function NotificationBell() {
 
 	return (
 		<div className="relative">
-			<button className="relative grid size-8 place-items-center rounded-md hover:bg-background/10" type="button" aria-label="Notifications" aria-expanded={open} onClick={toggle}>
+			<button
+				className="relative grid size-8 place-items-center rounded-md hover:bg-background/10"
+				type="button"
+				aria-label="Notifications"
+				aria-expanded={open}
+				onClick={toggle}
+			>
 				<BellIcon className="size-4" aria-hidden="true" />
 				{unreadCount > 0 && (
 					<span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-destructive px-1 text-center text-[10px] leading-4 text-destructive-foreground">
@@ -44,7 +50,10 @@ export default function NotificationBell() {
 								<p className="text-sm text-muted-foreground">{item.message}</p>
 								{item.metadata?.total > 0 && ['pending', 'processing', 'retrying'].includes(item.metadata?.status) && (
 									<div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
-										<div className="h-full bg-primary transition-[width]" style={{ width: `${Math.min(100, (Number(item.metadata.processed ?? 0) / Number(item.metadata.total)) * 100)}%` }} />
+										<div
+											className="h-full bg-primary transition-[width]"
+											style={{ width: `${Math.min(100, (Number(item.metadata.processed ?? 0) / Number(item.metadata.total)) * 100)}%` }}
+										/>
 									</div>
 								)}
 								{item.actionUrl && (

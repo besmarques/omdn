@@ -45,12 +45,7 @@ export default function createAdminModule(db, config, { jobs = null } = {}) {
 	const postLifecycleController = createPostLifecycleController(editPostRepository, createPostLifecycleRepository(db));
 	const mediaRepository = createMediaRepository(db);
 	const mediaStorage = createLocalMediaStorage(config?.mediaStoragePath ?? 'storage/media');
-	const mediaController = createMediaController(
-		mediaRepository,
-		createMediaService(mediaRepository, mediaStorage),
-		mediaStorage,
-		{ jobs },
-	);
+	const mediaController = createMediaController(mediaRepository, createMediaService(mediaRepository, mediaStorage), mediaStorage, { jobs });
 
 	return createAdminRoutes({
 		adminAccessController,

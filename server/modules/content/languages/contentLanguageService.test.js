@@ -127,11 +127,14 @@ describe('content language service', () => {
 		const repository = { update: vi.fn() };
 		const service = createContentLanguageService(repository);
 
-		await expect(service.update({
-			defaultLocale: 'pt',
-			languages: [
-				{ active: true, label: 'Portuguese', locale: 'pt', nativeName: 'Português', routes: routes('conteudo', 'conteudo') },
-			],
-		}, 7)).rejects.toThrow('must be unique');
+		await expect(
+			service.update(
+				{
+					defaultLocale: 'pt',
+					languages: [{ active: true, label: 'Portuguese', locale: 'pt', nativeName: 'Português', routes: routes('conteudo', 'conteudo') }],
+				},
+				7,
+			),
+		).rejects.toThrow('must be unique');
 	});
 });

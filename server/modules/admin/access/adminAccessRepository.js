@@ -84,17 +84,14 @@ export default function createAdminAccessRepository(db) {
 		return {
 			roles: roles.map(normalizeRole),
 			users: users.map((user) => ({
-				backofficeLocale:
-					user.backoffice_locale ?? 'en',
+				backofficeLocale: user.backoffice_locale ?? 'en',
 				createdAt: user.created_at,
 				displayName: user.display_name,
 				email: user.email,
-				emailVerifiedAt:
-					user.email_verified_at,
+				emailVerifiedAt: user.email_verified_at,
 				id: Number(user.id),
 				lastLoginAt: user.last_login_at,
-				roles:
-					rolesByUser.get(Number(user.id)) ?? [],
+				roles: rolesByUser.get(Number(user.id)) ?? [],
 				status: user.status,
 			})),
 		};
@@ -144,11 +141,8 @@ export default function createAdminAccessRepository(db) {
 
 		for (const assignment of assignments) {
 			const roleId = Number(assignment.role_id);
-			const rolePermissions =
-				permissionsByRole.get(roleId) ?? [];
-			rolePermissions.push(
-				normalizePermission(assignment),
-			);
+			const rolePermissions = permissionsByRole.get(roleId) ?? [];
+			rolePermissions.push(normalizePermission(assignment));
 			permissionsByRole.set(roleId, rolePermissions);
 		}
 
@@ -158,8 +152,7 @@ export default function createAdminAccessRepository(db) {
 				createdAt: role.created_at,
 				id: Number(role.id),
 				label: role.label,
-				permissions:
-					permissionsByRole.get(Number(role.id)) ?? [],
+				permissions: permissionsByRole.get(Number(role.id)) ?? [],
 				slug: role.slug,
 				updatedAt: role.updated_at,
 				userCount: Number(role.user_count),
@@ -182,10 +175,7 @@ export default function createAdminAccessRepository(db) {
 		}
 	}
 
-	async function assertPermissionIds(
-		permissionIds,
-		executor,
-	) {
+	async function assertPermissionIds(permissionIds, executor) {
 		if (permissionIds.length === 0) {
 			return [];
 		}
@@ -198,9 +188,7 @@ export default function createAdminAccessRepository(db) {
 		);
 
 		if (permissions.length !== permissionIds.length) {
-			const error = new Error(
-				'Invalid permission selection',
-			);
+			const error = new Error('Invalid permission selection');
 			error.code = 'INVALID_PERMISSION_IDS';
 			throw error;
 		}
@@ -208,25 +196,13 @@ export default function createAdminAccessRepository(db) {
 		return permissions;
 	}
 
-	async function replaceUserRoles(
-		userId,
-		roleIds,
-		actorUserId,
-		executor,
-	) {
+	async function replaceUserRoles(userId, roleIds, actorUserId, executor) {
 		await assertRoleIds(roleIds, executor);
 
-		await executor.execute(
-			`DELETE FROM user_roles WHERE user_id = ?`,
-			[userId],
-		);
+		await executor.execute(`DELETE FROM user_roles WHERE user_id = ?`, [userId]);
 
 		const values = roleIds.map(() => '(?, ?, ?)').join(', ');
-		const parameters = roleIds.flatMap((roleId) => [
-			userId,
-			roleId,
-			actorUserId,
-		]);
+		const parameters = roleIds.flatMap((roleId) => [userId, roleId, actorUserId]);
 
 		await executor.execute(
 			`INSERT INTO user_roles (
@@ -238,20 +214,10 @@ export default function createAdminAccessRepository(db) {
 		);
 	}
 
-	async function replaceRolePermissions(
-		roleId,
-		permissionIds,
-		executor,
-	) {
-		const permissions = await assertPermissionIds(
-			permissionIds,
-			executor,
-		);
+	async function replaceRolePermissions(roleId, permissionIds, executor) {
+		const permissions = await assertPermissionIds(permissionIds, executor);
 
-		const [[role]] = await executor.execute(
-			`SELECT slug FROM roles WHERE id = ? LIMIT 1`,
-			[roleId],
-		);
+		const [[role]] = await executor.execute(`SELECT slug FROM roles WHERE id = ? LIMIT 1`, [roleId]);
 
 		if (!role) {
 			const error = new Error('Role not found');
@@ -260,46 +226,26 @@ export default function createAdminAccessRepository(db) {
 		}
 
 		if (role.slug === 'administrator') {
-			const selectedCodes = new Set(
-				permissions.map(({ code }) => code),
-			);
+			const selectedCodes = new Set(permissions.map(({ code }) => code));
 
-			const requiredCodes = [
-				'roles.manage',
-				'settings.manage',
-				'users.manage',
-			];
+			const requiredCodes = ['roles.manage', 'settings.manage', 'users.manage'];
 
-			if (
-				requiredCodes.some(
-					(code) => !selectedCodes.has(code),
-				)
-			) {
-				const error = new Error(
-					'Administrator permissions are required',
-				);
-				error.code =
-					'ADMINISTRATOR_PERMISSIONS_REQUIRED';
+			if (requiredCodes.some((code) => !selectedCodes.has(code))) {
+				const error = new Error('Administrator permissions are required');
+				error.code = 'ADMINISTRATOR_PERMISSIONS_REQUIRED';
 				throw error;
 			}
 		}
 
-		await executor.execute(
-			`DELETE FROM role_permissions WHERE role_id = ?`,
-			[roleId],
-		);
+		await executor.execute(`DELETE FROM role_permissions WHERE role_id = ?`, [roleId]);
 
 		if (permissionIds.length === 0) {
 			return;
 		}
 
-		const values = permissionIds
-			.map(() => '(?, ?)')
-			.join(', ');
+		const values = permissionIds.map(() => '(?, ?)').join(', ');
 
-		const parameters = permissionIds.flatMap(
-			(permissionId) => [roleId, permissionId],
-		);
+		const parameters = permissionIds.flatMap((permissionId) => [roleId, permissionId]);
 
 		await executor.execute(
 			`INSERT INTO role_permissions (
@@ -310,16 +256,7 @@ export default function createAdminAccessRepository(db) {
 		);
 	}
 
-	async function createUser(
-		{
-			displayName,
-			email,
-			passwordHash,
-			roleIds,
-			status,
-		},
-		actorUserId,
-	) {
+	async function createUser({ displayName, email, passwordHash, roleIds, status }, actorUserId) {
 		await withTransaction(db, async (connection) => {
 			const [result] = await connection.execute(
 				`INSERT INTO users (
@@ -341,35 +278,18 @@ export default function createAdminAccessRepository(db) {
 						ELSE NULL
 					END
 				)`,
-				[
-					email,
-					displayName,
-					passwordHash,
-					status,
-					status,
-				],
+				[email, displayName, passwordHash, status, status],
 			);
 
-			await replaceUserRoles(
-				Number(result.insertId),
-				roleIds,
-				actorUserId,
-				connection,
-			);
+			await replaceUserRoles(Number(result.insertId), roleIds, actorUserId, connection);
 		});
 
 		return listUsers();
 	}
 
-	async function updateUser(
-		userId,
-		{ displayName, roleIds, status },
-		actorUserId,
-	) {
+	async function updateUser(userId, { displayName, roleIds, status }, actorUserId) {
 		if (userId === actorUserId) {
-			const error = new Error(
-				'Use the profile page to manage your own account',
-			);
+			const error = new Error('Use the profile page to manage your own account');
 			error.code = 'SELF_MANAGEMENT_FORBIDDEN';
 			throw error;
 		}
@@ -415,20 +335,13 @@ export default function createAdminAccessRepository(db) {
 				[displayName, userId],
 			);
 
-			await replaceUserRoles(
-				userId,
-				roleIds,
-				actorUserId,
-				connection,
-			);
+			await replaceUserRoles(userId, roleIds, actorUserId, connection);
 		});
 
 		return listUsers();
 	}
 
-	async function createRole(
-		{ label, permissionIds, slug },
-	) {
+	async function createRole({ label, permissionIds, slug }) {
 		await withTransaction(db, async (connection) => {
 			const [result] = await connection.execute(
 				`INSERT INTO roles (slug, label)
@@ -436,20 +349,13 @@ export default function createAdminAccessRepository(db) {
 				[slug, label],
 			);
 
-			await replaceRolePermissions(
-				Number(result.insertId),
-				permissionIds,
-				connection,
-			);
+			await replaceRolePermissions(Number(result.insertId), permissionIds, connection);
 		});
 
 		return listRoles();
 	}
 
-	async function updateRole(
-		roleId,
-		{ label, permissionIds },
-	) {
+	async function updateRole(roleId, { label, permissionIds }) {
 		await withTransaction(db, async (connection) => {
 			const [[role]] = await connection.execute(
 				`SELECT id
@@ -473,11 +379,7 @@ export default function createAdminAccessRepository(db) {
 				[label, roleId],
 			);
 
-			await replaceRolePermissions(
-				roleId,
-				permissionIds,
-				connection,
-			);
+			await replaceRolePermissions(roleId, permissionIds, connection);
 		});
 
 		return listRoles();

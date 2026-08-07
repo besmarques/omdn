@@ -79,10 +79,7 @@ export default function createNotificationRepository(db) {
 		if (fields.length === 0) return 0;
 
 		values.push(id);
-		const [result] = await db.execute(
-			`UPDATE notifications SET ${fields.join(', ')} WHERE id = ?`,
-			values,
-		);
+		const [result] = await db.execute(`UPDATE notifications SET ${fields.join(', ')} WHERE id = ?`, values);
 		return result.affectedRows;
 	}
 
@@ -166,21 +163,13 @@ export default function createNotificationRepository(db) {
 			ON DUPLICATE KEY UPDATE
 				read_at = CASE WHEN VALUES(read_at) IS NULL THEN read_at ELSE VALUES(read_at) END,
 				dismissed_at = CASE WHEN VALUES(dismissed_at) IS NULL THEN dismissed_at ELSE VALUES(dismissed_at) END`,
-			[
-				notificationId,
-				userId,
-				read || dismissed ? new Date() : null,
-				dismissed ? new Date() : null,
-			],
+			[notificationId, userId, read || dismissed ? new Date() : null, dismissed ? new Date() : null],
 		);
 		return 1;
 	}
 
 	async function resetState(notificationId) {
-		const [result] = await db.execute(
-			`DELETE FROM notification_user_state WHERE notification_id = ?`,
-			[notificationId],
-		);
+		const [result] = await db.execute(`DELETE FROM notification_user_state WHERE notification_id = ?`, [notificationId]);
 		return result.affectedRows;
 	}
 

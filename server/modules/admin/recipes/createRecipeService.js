@@ -49,7 +49,7 @@ export default function createRecipeService(repository, { languages = null, now 
 			throw new RangeError('Scheduled publication must be in the future');
 		}
 
-		const locale = languages ? await languages.resolveCreationLocale(input.locale) : input.locale ?? 'pt';
+		const locale = languages ? await languages.resolveCreationLocale(input.locale) : (input.locale ?? 'pt');
 
 		return repository({
 			actor,

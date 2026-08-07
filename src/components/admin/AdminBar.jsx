@@ -39,7 +39,9 @@ export default function AdminBar({ account }) {
 		<>
 			<header className="sticky top-0 z-50 flex min-h-10 items-center justify-between border-b bg-foreground px-4 text-sm text-background">
 				<nav aria-label="Administration toolbar" className="flex items-center gap-4">
-					<Link className="font-semibold" to="/admin">O Melhor do Natal</Link>
+					<Link className="font-semibold" to="/admin">
+						O Melhor do Natal
+					</Link>
 					<Link to={insideAdmin ? '/' : '/admin'}>{insideAdmin ? 'View website' : 'Dashboard'}</Link>
 				</nav>
 
@@ -52,7 +54,11 @@ export default function AdminBar({ account }) {
 				</div>
 			</header>
 
-			{message && <p className="border-b bg-destructive px-4 py-2 text-sm text-destructive-foreground" role="alert">{message}</p>}
+			{message && (
+				<p className="border-b bg-destructive px-4 py-2 text-sm text-destructive-foreground" role="alert">
+					{message}
+				</p>
+			)}
 		</>
 	);
 }

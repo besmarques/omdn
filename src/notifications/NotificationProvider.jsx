@@ -1,11 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import useHydrated from '../hooks/useHydrated';
-import {
-	useMarkAllNotificationsRead,
-	useMarkNotification,
-	useNotifications,
-} from '../query/notificationQuery';
+import { useMarkAllNotificationsRead, useMarkNotification, useNotifications } from '../query/notificationQuery';
 
 const NotificationContext = createContext(null);
 const guestDismissedKey = 'omdn.dismissed-public-notifications';
@@ -57,10 +53,12 @@ function NotificationViewport({ items, dismiss }) {
 	);
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useNotificationCenterOptional() {
 	return useContext(NotificationContext);
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useNotificationCenter() {
 	const value = useNotificationCenterOptional();
 	if (!value) throw new Error('useNotificationCenter must be used inside NotificationProvider');

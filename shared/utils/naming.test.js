@@ -14,4 +14,3 @@ describe('shared naming utilities', () => {
 		expect(sanitizeFilename('photo.exe', { extension: 'png' })).toBe('photo.png');
 	});
 });
-

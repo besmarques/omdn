@@ -3,11 +3,7 @@ import { Plus, Search } from 'lucide-react';
 
 import { Button } from '../components/ui/button';
 import { useBackofficeTranslation } from '../i18n/BackofficeI18n';
-import {
-	useAdminUsers,
-	useCreateAdminUser,
-	useUpdateAdminUser,
-} from '../query/adminAccessQuery';
+import { useAdminUsers, useCreateAdminUser, useUpdateAdminUser } from '../query/adminAccessQuery';
 
 function selectedIds(roles) {
 	return roles.map(({ id }) => id);
@@ -17,29 +13,16 @@ function RoleChoices({ roles, value, onChange }) {
 	return (
 		<div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
 			{roles.map((role) => (
-				<label
-					className="flex items-center gap-2 rounded-md border p-3"
-					key={role.id}
-				>
+				<label className="flex items-center gap-2 rounded-md border p-3" key={role.id}>
 					<input
 						checked={value.includes(role.id)}
 						type="checkbox"
-						onChange={() =>
-							onChange(
-								value.includes(role.id)
-									? value.filter(
-											(id) => id !== role.id,
-										)
-									: [...value, role.id],
-							)
-						}
+						onChange={() => onChange(value.includes(role.id) ? value.filter((id) => id !== role.id) : [...value, role.id])}
 					/>
 
 					<span>
 						<strong>{role.label}</strong>
-						<span className="block text-xs text-muted-foreground">
-							{role.slug}
-						</span>
+						<span className="block text-xs text-muted-foreground">{role.slug}</span>
 					</span>
 				</label>
 			))}
@@ -53,9 +36,7 @@ function CreateUserForm({ roles, onClose }) {
 	const [displayName, setDisplayName] = useState('');
 	const [email, setEmail] = useState('');
 	const [password, setPassword] = useState('');
-	const [roleIds, setRoleIds] = useState(
-		roles.length > 0 ? [roles[0].id] : [],
-	);
+	const [roleIds, setRoleIds] = useState(roles.length > 0 ? [roles[0].id] : []);
 	const [status, setStatus] = useState('active');
 	const [message, setMessage] = useState('');
 
@@ -72,12 +53,7 @@ function CreateUserForm({ roles, onClose }) {
 				status,
 			});
 
-			setMessage(
-				result.body?.message ??
-					(result.ok
-						? t('users.created')
-						: t('users.unableToSave')),
-			);
+			setMessage(result.body?.message ?? (result.ok ? t('users.created') : t('users.unableToSave')));
 
 			if (result.ok) {
 				onClose();
@@ -88,14 +64,9 @@ function CreateUserForm({ roles, onClose }) {
 	}
 
 	return (
-		<form
-			className="grid gap-4 rounded-lg border bg-card p-5"
-			onSubmit={submit}
-		>
+		<form className="grid gap-4 rounded-lg border bg-card p-5" onSubmit={submit}>
 			<div className="flex items-center justify-between gap-4">
-				<h2 className="text-xl font-semibold">
-					{t('users.add')}
-				</h2>
+				<h2 className="text-xl font-semibold">{t('users.add')}</h2>
 
 				<Button type="button" variant="outline" onClick={onClose}>
 					{t('common.cancel')}
@@ -110,9 +81,7 @@ function CreateUserForm({ roles, onClose }) {
 						maxLength="100"
 						required
 						value={displayName}
-						onChange={(event) =>
-							setDisplayName(event.target.value)
-						}
+						onChange={(event) => setDisplayName(event.target.value)}
 					/>
 				</label>
 
@@ -124,9 +93,7 @@ function CreateUserForm({ roles, onClose }) {
 						required
 						type="email"
 						value={email}
-						onChange={(event) =>
-							setEmail(event.target.value)
-						}
+						onChange={(event) => setEmail(event.target.value)}
 					/>
 				</label>
 
@@ -139,9 +106,7 @@ function CreateUserForm({ roles, onClose }) {
 						required
 						type="password"
 						value={password}
-						onChange={(event) =>
-							setPassword(event.target.value)
-						}
+						onChange={(event) => setPassword(event.target.value)}
 					/>
 				</label>
 
@@ -150,39 +115,22 @@ function CreateUserForm({ roles, onClose }) {
 					<select
 						className="min-h-10 rounded-md border bg-background px-3"
 						value={status}
-						onChange={(event) =>
-							setStatus(event.target.value)
-						}
+						onChange={(event) => setStatus(event.target.value)}
 					>
-						<option value="active">
-							{t('users.status.active')}
-						</option>
-						<option value="blocked">
-							{t('users.status.blocked')}
-						</option>
+						<option value="active">{t('users.status.active')}</option>
+						<option value="blocked">{t('users.status.blocked')}</option>
 					</select>
 				</label>
 			</div>
 
 			<fieldset className="grid gap-2">
-				<legend className="font-medium">
-					{t('users.column.roles')}
-				</legend>
-				<RoleChoices
-					roles={roles}
-					value={roleIds}
-					onChange={setRoleIds}
-				/>
+				<legend className="font-medium">{t('users.column.roles')}</legend>
+				<RoleChoices roles={roles} value={roleIds} onChange={setRoleIds} />
 			</fieldset>
 
 			<div className="flex items-center gap-3">
-				<Button
-					disabled={createUser.isPending || roleIds.length === 0}
-					type="submit"
-				>
-					{createUser.isPending
-						? t('common.saving')
-						: t('common.create')}
+				<Button disabled={createUser.isPending || roleIds.length === 0} type="submit">
+					{createUser.isPending ? t('common.saving') : t('common.create')}
 				</Button>
 
 				{message && <p role="status">{message}</p>}
@@ -211,12 +159,7 @@ function EditUserForm({ user, roles, onClose }) {
 				status,
 			});
 
-			setMessage(
-				result.body?.message ??
-					(result.ok
-						? t('users.updated')
-						: t('users.unableToSave')),
-			);
+			setMessage(result.body?.message ?? (result.ok ? t('users.updated') : t('users.unableToSave')));
 
 			if (result.ok) {
 				onClose();
@@ -236,9 +179,7 @@ function EditUserForm({ user, roles, onClose }) {
 						maxLength="100"
 						required
 						value={displayName}
-						onChange={(event) =>
-							setDisplayName(event.target.value)
-						}
+						onChange={(event) => setDisplayName(event.target.value)}
 					/>
 				</label>
 
@@ -247,42 +188,23 @@ function EditUserForm({ user, roles, onClose }) {
 					<select
 						className="min-h-10 rounded-md border bg-background px-3"
 						value={status}
-						onChange={(event) =>
-							setStatus(event.target.value)
-						}
+						onChange={(event) => setStatus(event.target.value)}
 					>
-						<option value="pending">
-							{t('users.status.pending')}
-						</option>
-						<option value="active">
-							{t('users.status.active')}
-						</option>
-						<option value="blocked">
-							{t('users.status.blocked')}
-						</option>
+						<option value="pending">{t('users.status.pending')}</option>
+						<option value="active">{t('users.status.active')}</option>
+						<option value="blocked">{t('users.status.blocked')}</option>
 					</select>
 				</label>
 			</div>
 
 			<fieldset className="grid gap-2">
-				<legend className="font-medium">
-					{t('users.column.roles')}
-				</legend>
-				<RoleChoices
-					roles={roles}
-					value={roleIds}
-					onChange={setRoleIds}
-				/>
+				<legend className="font-medium">{t('users.column.roles')}</legend>
+				<RoleChoices roles={roles} value={roleIds} onChange={setRoleIds} />
 			</fieldset>
 
 			<div className="flex flex-wrap items-center gap-3">
-				<Button
-					disabled={updateUser.isPending || roleIds.length === 0}
-					type="submit"
-				>
-					{updateUser.isPending
-						? t('common.saving')
-						: t('common.save')}
+				<Button disabled={updateUser.isPending || roleIds.length === 0} type="submit">
+					{updateUser.isPending ? t('common.saving') : t('common.save')}
 				</Button>
 
 				<Button type="button" variant="outline" onClick={onClose}>
@@ -306,10 +228,7 @@ function formatDate(value) {
 	}).format(new Date(value));
 }
 
-export default function AdminUsersPage({
-	currentUserId,
-	initialDirectory,
-}) {
+export default function AdminUsersPage({ currentUserId, initialDirectory }) {
 	const t = useBackofficeTranslation();
 	const usersQuery = useAdminUsers({
 		initialData: initialDirectory,
@@ -318,26 +237,19 @@ export default function AdminUsersPage({
 	const [creating, setCreating] = useState(false);
 	const [editingId, setEditingId] = useState(null);
 
-	const users = usersQuery.data?.users ?? [];
+	const users = usersQuery.data?.users;
 	const roles = usersQuery.data?.roles ?? [];
 
 	const filteredUsers = useMemo(() => {
+		const availableUsers = users ?? [];
 		const term = search.trim().toLowerCase();
 
 		if (!term) {
-			return users;
+			return availableUsers;
 		}
 
-		return users.filter((user) =>
-			[
-				user.displayName,
-				user.email,
-				user.status,
-				...user.roles.flatMap((role) => [
-					role.label,
-					role.slug,
-				]),
-			].some((value) =>
+		return availableUsers.filter((user) =>
+			[user.displayName, user.email, user.status, ...user.roles.flatMap((role) => [role.label, role.slug])].some((value) =>
 				String(value).toLowerCase().includes(term),
 			),
 		);
@@ -347,12 +259,8 @@ export default function AdminUsersPage({
 		<main className="grid gap-6 p-6">
 			<header className="flex flex-wrap items-start justify-between gap-4">
 				<div className="grid gap-1">
-					<h1 className="text-4xl font-bold">
-						{t('users.title')}
-					</h1>
-					<p className="max-w-3xl text-muted-foreground">
-						{t('users.description')}
-					</p>
+					<h1 className="text-4xl font-bold">{t('users.title')}</h1>
+					<p className="max-w-3xl text-muted-foreground">{t('users.description')}</p>
 				</div>
 
 				<Button
@@ -367,18 +275,11 @@ export default function AdminUsersPage({
 				</Button>
 			</header>
 
-			{creating && (
-				<CreateUserForm
-					roles={roles}
-					onClose={() => setCreating(false)}
-				/>
-			)}
+			{creating && <CreateUserForm roles={roles} onClose={() => setCreating(false)} />}
 
 			<section className="rounded-lg border bg-card p-4">
 				<label className="relative block max-w-md">
-					<span className="sr-only">
-						{t('users.search')}
-					</span>
+					<span className="sr-only">{t('users.search')}</span>
 					<Search
 						aria-hidden="true"
 						className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
@@ -393,9 +294,7 @@ export default function AdminUsersPage({
 				</label>
 			</section>
 
-			{usersQuery.error && (
-				<p role="alert">{usersQuery.error.message}</p>
-			)}
+			{usersQuery.error && <p role="alert">{usersQuery.error.message}</p>}
 
 			<section className="overflow-hidden rounded-lg border bg-card">
 				<div className="overflow-x-auto">
@@ -432,24 +331,12 @@ export default function AdminUsersPage({
 										<tr className="border-b last:border-0">
 											<td className="px-4 py-3 font-medium">
 												{user.displayName}
-												{isCurrent && (
-													<span className="ml-2 text-xs text-muted-foreground">
-														{t('users.you')}
-													</span>
-												)}
+												{isCurrent && <span className="ml-2 text-xs text-muted-foreground">{t('users.you')}</span>}
 											</td>
 											<td className="px-4 py-3">{user.email}</td>
-											<td className="px-4 py-3">
-												{user.roles.length > 0
-													? user.roles.map(({ label }) => label).join(', ')
-													: '—'}
-											</td>
-											<td className="px-4 py-3">
-												{t(`users.status.${user.status}`)}
-											</td>
-											<td className="px-4 py-3">
-												{formatDate(user.lastLoginAt)}
-											</td>
+											<td className="px-4 py-3">{user.roles.length > 0 ? user.roles.map(({ label }) => label).join(', ') : '—'}</td>
+											<td className="px-4 py-3">{t(`users.status.${user.status}`)}</td>
+											<td className="px-4 py-3">{formatDate(user.lastLoginAt)}</td>
 											<td className="px-4 py-3">
 												<Button
 													disabled={isCurrent}
@@ -457,14 +344,10 @@ export default function AdminUsersPage({
 													variant="outline"
 													onClick={() => {
 														setCreating(false);
-														setEditingId(
-															editingId === user.id ? null : user.id,
-														);
+														setEditingId(editingId === user.id ? null : user.id);
 													}}
 												>
-													{isCurrent
-														? t('users.manageInProfile')
-														: t('common.edit')}
+													{isCurrent ? t('users.manageInProfile') : t('common.edit')}
 												</Button>
 											</td>
 										</tr>
@@ -472,11 +355,7 @@ export default function AdminUsersPage({
 										{editingId === user.id && (
 											<tr className="border-b bg-muted/20">
 												<td colSpan="6">
-													<EditUserForm
-														roles={roles}
-														user={user}
-														onClose={() => setEditingId(null)}
-													/>
+													<EditUserForm roles={roles} user={user} onClose={() => setEditingId(null)} />
 												</td>
 											</tr>
 										)}
@@ -487,11 +366,7 @@ export default function AdminUsersPage({
 					</table>
 				</div>
 
-				{filteredUsers.length === 0 && (
-					<p className="p-10 text-center text-muted-foreground">
-						{t('users.empty')}
-					</p>
-				)}
+				{filteredUsers.length === 0 && <p className="p-10 text-center text-muted-foreground">{t('users.empty')}</p>}
 			</section>
 		</main>
 	);
