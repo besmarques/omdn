@@ -61,7 +61,7 @@ export default function SeoEditor({
 				id="seoDescription"
 				name="seoDescription"
 				maxLength={320}
-				placeholder="Defaults to the recipe description"
+				placeholder="Defaults to the post description"
 				value={seoDescription}
 				onChange={(event) => setSeoDescription(event.target.value)}
 			/>

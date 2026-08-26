@@ -1,30 +1,38 @@
 import express from 'express';
 
+import createPublicPostController from '#server/modules/content/posts/publicPostController';
+import { enabledServerPostTypes } from '#post-types/serverRegistry.js';
 import { normalizeContentLocale } from '#shared/contentLanguages.js';
-import createPublicRecipeController from '#server/modules/content/recipes/publicRecipeController';
-import createPublicArticleController from '#server/modules/content/articles/publicArticleController';
+import { getPostTypeLabel } from '#shared/postTypes.js';
 
 function validLocaleSegment(req, _res, next) {
 	return normalizeContentLocale(req.params.locale) ? next() : next('route');
 }
 
-function registerRoutes(router, prefix, articleController, recipeController, middleware = []) {
-	router.get(`${prefix}/articles`, ...middleware, articleController.list);
-	router.get(`${prefix}/articles/archive`, ...middleware, articleController.archive);
-	router.get(`${prefix}/articles/:slug`, ...middleware, articleController.getBySlug);
+function registerPostTypeRoutes(router, prefix, definition, service, middleware = []) {
+	const { manifest } = definition;
+	const segment = manifest.apiSegment;
+	const itemName = getPostTypeLabel(manifest, 'en', 'singular');
+	const controller = createPublicPostController(service, {
+		basePath: `/api/${segment}`,
+		itemName,
+	});
 
-	router.get(`${prefix}/recipes`, ...middleware, recipeController.list);
-	router.get(`${prefix}/recipes/archive`, ...middleware, recipeController.archive);
-	router.get(`${prefix}/recipes/:slug`, ...middleware, recipeController.getBySlug);
+	router.get(`${prefix}/${segment}`, ...middleware, controller.list);
+	router.get(`${prefix}/${segment}/archive`, ...middleware, controller.archive);
+	router.get(`${prefix}/${segment}/:slug`, ...middleware, controller.getBySlug);
 }
 
-export default function createContentRoutes({ publicArticles, publicRecipes }) {
+export default function createContentRoutes({ publicContent }) {
 	const router = express.Router();
-	const recipeController = createPublicRecipeController(publicRecipes);
-	const articleController = createPublicArticleController(publicArticles);
+	if (!publicContent) return router;
 
-	registerRoutes(router, '', articleController, recipeController);
-	registerRoutes(router, '/:locale', articleController, recipeController, [validLocaleSegment]);
+	for (const definition of enabledServerPostTypes) {
+		const service = publicContent.get(definition.manifest.id);
+		if (!service) throw new Error(`Missing public service for post type: ${definition.manifest.id}`);
+		registerPostTypeRoutes(router, '', definition, service);
+		registerPostTypeRoutes(router, '/:locale', definition, service, [validLocaleSegment]);
+	}
 
 	return router;
 }

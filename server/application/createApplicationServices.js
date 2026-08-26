@@ -13,12 +13,10 @@ import resolvePrincipal from '#server/modules/auth/shared/middleware/resolvePrin
 import createContentTypeSettingsRepository from '#server/modules/content/contentTypeSettingsRepository';
 import createContentLanguageRepository from '#server/modules/content/languages/contentLanguageRepository';
 import createContentLanguageService from '#server/modules/content/languages/contentLanguageService';
-import createPublicArticleRepository from '#server/modules/content/articles/publicArticleRepository';
-import createPublicArticleService from '#server/modules/content/articles/publicArticleService';
+import createPostTypeRegistryRepository from '#server/modules/content/postTypes/postTypeRegistryRepository';
+import createPostTypeRegistryService from '#server/modules/content/postTypes/postTypeRegistryService';
 import createPublicationScheduleRepository from '#server/modules/content/publication/publicationScheduleRepository';
 import createPublicationScheduleWorker from '#server/modules/content/publication/publicationScheduleWorker';
-import createPublicRecipeRepository from '#server/modules/content/recipes/publicRecipeRepository';
-import createPublicRecipeService from '#server/modules/content/recipes/publicRecipeService';
 import createJobRegistry from '#server/modules/jobs/jobRegistry';
 import createJobRepository from '#server/modules/jobs/jobRepository';
 import createJobService from '#server/modules/jobs/jobService';
@@ -29,6 +27,22 @@ import createMediaRepository from '#server/modules/media/mediaRepository';
 import createMediaService from '#server/modules/media/mediaService';
 import createNotificationRepository from '#server/modules/notifications/notificationRepository';
 import createNotificationService from '#server/modules/notifications/notificationService';
+import { enabledServerPostTypes } from '#post-types/serverRegistry.js';
+
+function createPublicContentServices(db, contentLanguages) {
+	const services = new Map(
+		enabledServerPostTypes.map((definition) => [
+			definition.manifest.id,
+			definition.createPublicService(db, { languages: contentLanguages }),
+		]),
+	);
+
+	return Object.freeze({
+		get(contentType) {
+			return services.get(contentType) ?? null;
+		},
+	});
+}
 
 export default function createApplicationServices(db, config) {
 	const session = createSessionMiddleware(db, config.session);
@@ -42,9 +56,9 @@ export default function createApplicationServices(db, config) {
 	const deletedAccountCleanupRepository = createDeletedAccountCleanupRepository(db);
 	const deletedAccountCleanupWorker = createDeletedAccountCleanupWorker({ repository: deletedAccountCleanupRepository });
 	const contentLanguages = createContentLanguageService(createContentLanguageRepository(db));
+	const publicContent = createPublicContentServices(db, contentLanguages);
+	const postTypes = createPostTypeRegistryService(createPostTypeRegistryRepository(db));
 	const mail = createMailService(config);
-	const publicRecipes = createPublicRecipeService(createPublicRecipeRepository(db), { languages: contentLanguages });
-	const publicArticles = createPublicArticleService(createPublicArticleRepository(db), { languages: contentLanguages });
 	const contentTypeSettings = createContentTypeSettingsRepository(db);
 	const adminAccessRepository = createAdminAccessRepository(db);
 	const mediaRepository = createMediaRepository(db);
@@ -74,9 +88,8 @@ export default function createApplicationServices(db, config) {
 		contentTypeSettings,
 		contentLanguages,
 		media: Object.freeze({ list: mediaRepository.list }),
-		publicArticles,
 		publicBaseUrl: config.publicBaseUrl,
-		publicRecipes,
+		publicContent,
 	});
 
 	return Object.freeze({
@@ -87,8 +100,8 @@ export default function createApplicationServices(db, config) {
 		jobs,
 		mail,
 		notifications,
-		publicArticles,
-		publicRecipes,
+		postTypes,
+		publicContent,
 		resolvePrincipal: resolvePrincipal(db),
 		session,
 		workers: Object.freeze([authEventOutboxWorker, deletedAccountCleanupWorker, publicationScheduleWorker, backgroundJobWorker]),

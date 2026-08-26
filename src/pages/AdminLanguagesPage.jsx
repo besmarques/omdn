@@ -1,10 +1,17 @@
 import { useMemo, useState } from 'react';
 
+import { enabledPostTypes, getPostTypeLabel, getPostTypeRouteDefault } from '#shared/postTypes.js';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { NativeSelect, NativeSelectOption } from '../components/ui/native-select';
-import { useBackofficeTranslation } from '../i18n/BackofficeI18n';
+import { useBackofficeI18n } from '../i18n/BackofficeI18n';
 import { useContentLanguages, useUpdateContentLanguages } from '../query/contentLanguageQuery';
+
+function routesForLocale(locale, routes = {}) {
+	return Object.fromEntries(
+		enabledPostTypes.map((postType) => [postType.id, routes[postType.id] ?? getPostTypeRouteDefault(postType, locale) ?? '']),
+	);
+}
 
 function emptyLanguage() {
 	return {
@@ -12,10 +19,7 @@ function emptyLanguage() {
 		label: '',
 		locale: '',
 		nativeName: '',
-		routes: {
-			article: '',
-			recipe: '',
-		},
+		routes: routesForLocale(''),
 	};
 }
 
@@ -25,10 +29,7 @@ function editableLanguage(language) {
 		label: language.label ?? '',
 		locale: language.locale ?? '',
 		nativeName: language.nativeName ?? '',
-		routes: {
-			article: language.routes?.article ?? '',
-			recipe: language.routes?.recipe ?? '',
-		},
+		routes: routesForLocale(language.locale, language.routes),
 	};
 }
 
@@ -40,7 +41,7 @@ function languageDraft(data) {
 }
 
 export default function AdminLanguagesPage() {
-	const t = useBackofficeTranslation();
+	const { locale: backofficeLocale, t } = useBackofficeI18n();
 	const query = useContentLanguages();
 	const mutation = useUpdateContentLanguages();
 	const serverDraft = useMemo(() => languageDraft(query.data), [query.data]);
@@ -48,7 +49,6 @@ export default function AdminLanguagesPage() {
 	const [message, setMessage] = useState('');
 	const languages = draft?.languages ?? serverDraft.languages;
 	const defaultLocale = draft?.defaultLocale ?? serverDraft.defaultLocale;
-
 	const activeLanguages = useMemo(() => languages.filter((language) => language.active && language.locale), [languages]);
 
 	function updateDraft(update) {
@@ -63,10 +63,7 @@ export default function AdminLanguagesPage() {
 	}
 
 	function setDefaultLocale(value) {
-		updateDraft((current) => ({
-			...current,
-			defaultLocale: value,
-		}));
+		updateDraft((current) => ({ ...current, defaultLocale: value }));
 	}
 
 	function updateLanguage(index, field, value) {
@@ -75,17 +72,31 @@ export default function AdminLanguagesPage() {
 		);
 	}
 
-	function updateRoute(index, contentType, value) {
+	function updateLocale(index, value) {
+		const normalized = value.toLowerCase();
 		setLanguages((current) =>
 			current.map((language, languageIndex) =>
 				languageIndex === index
 					? {
 							...language,
-							routes: {
-								...language.routes,
-								[contentType]: value.toLowerCase(),
-							},
+							locale: normalized,
+							routes: Object.fromEntries(
+								enabledPostTypes.map((postType) => [
+									postType.id,
+									language.routes?.[postType.id] || getPostTypeRouteDefault(postType, normalized) || '',
+								]),
+							),
 						}
+					: language,
+			),
+		);
+	}
+
+	function updateRoute(index, contentType, value) {
+		setLanguages((current) =>
+			current.map((language, languageIndex) =>
+				languageIndex === index
+					? { ...language, routes: { ...language.routes, [contentType]: value.toLowerCase() } }
 					: language,
 			),
 		);
@@ -149,7 +160,7 @@ export default function AdminLanguagesPage() {
 											value={language.locale}
 											placeholder="en"
 											disabled={Boolean(query.data?.languages?.some((saved) => saved.locale === language.locale))}
-											onChange={(event) => updateLanguage(index, 'locale', event.target.value.toLowerCase())}
+											onChange={(event) => updateLocale(index, event.target.value)}
 										/>
 									</label>
 									<label className="grid gap-1 text-sm">
@@ -172,28 +183,19 @@ export default function AdminLanguagesPage() {
 								</div>
 
 								<div className="grid gap-3 rounded-md bg-muted/40 p-3 md:grid-cols-2">
-									<label className="grid gap-1 text-sm">
-										{t('languages.articlePath')}
-										<div className="flex items-center gap-2">
-											<span className="text-muted-foreground">/</span>
-											<Input
-												value={language.routes?.article ?? ''}
-												placeholder="articles"
-												onChange={(event) => updateRoute(index, 'article', event.target.value)}
-											/>
-										</div>
-									</label>
-									<label className="grid gap-1 text-sm">
-										{t('languages.recipePath')}
-										<div className="flex items-center gap-2">
-											<span className="text-muted-foreground">/</span>
-											<Input
-												value={language.routes?.recipe ?? ''}
-												placeholder="recipes"
-												onChange={(event) => updateRoute(index, 'recipe', event.target.value)}
-											/>
-										</div>
-									</label>
+									{enabledPostTypes.map((postType) => (
+										<label className="grid gap-1 text-sm" key={postType.id}>
+											{getPostTypeLabel(postType, backofficeLocale, 'singular')} URL segment
+											<div className="flex items-center gap-2">
+												<span className="text-muted-foreground">/</span>
+												<Input
+													value={language.routes?.[postType.id] ?? ''}
+													placeholder={getPostTypeRouteDefault(postType, language.locale) ?? postType.defaultRouteSegment}
+													onChange={(event) => updateRoute(index, postType.id, event.target.value)}
+												/>
+											</div>
+										</label>
+									))}
 								</div>
 							</div>
 						))}
@@ -204,11 +206,7 @@ export default function AdminLanguagesPage() {
 					<Button disabled={mutation.isPending || !defaultLocale} type="submit">
 						{mutation.isPending ? t('common.saving') : t('common.save')}
 					</Button>
-					{message && (
-						<p role="status" className="text-sm">
-							{message}
-						</p>
-					)}
+					{message && <p role="status" className="text-sm">{message}</p>}
 				</div>
 			</form>
 		</main>

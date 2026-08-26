@@ -1,10 +1,11 @@
+import { enabledPostTypes, getPostTypeManifest, getPostTypeRouteDefault } from './postTypes.js';
+
 export const contentLocalePattern = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/u;
 export const contentRouteSegmentPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 
-export const contentTypeRouteDefaults = Object.freeze({
-	article: 'articles',
-	recipe: 'recipes',
-});
+export const contentTypeRouteDefaults = Object.freeze(
+	Object.fromEntries(enabledPostTypes.map((postType) => [postType.id, postType.defaultRouteSegment])),
+);
 
 export function normalizeContentLocale(value) {
 	if (typeof value !== 'string') return null;
@@ -31,7 +32,8 @@ export function localizeContentPath(path, locale, defaultLocale) {
 
 export function contentRouteSegment(language, contentType, locale = language?.locale) {
 	const configuredLanguage = language?.languages?.find((candidate) => candidate.locale === locale);
-	return configuredLanguage?.routes?.[contentType] ?? contentTypeRouteDefaults[contentType] ?? null;
+	if (configuredLanguage?.routes?.[contentType]) return configuredLanguage.routes[contentType];
+	return getPostTypeRouteDefault(getPostTypeManifest(contentType), locale);
 }
 
 export function localizedContentTypePath(language, contentType, slug = null, locale = language?.locale) {

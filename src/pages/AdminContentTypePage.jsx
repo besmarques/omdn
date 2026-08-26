@@ -1,5 +1,8 @@
-import { Link } from 'react-router';
 import { useState } from 'react';
+import { Link } from 'react-router';
+
+import { getPostTypeLabel } from '#shared/postTypes.js';
+import { useBackofficeI18n } from '../i18n/BackofficeI18n';
 import { useAdminContentType, useTransitionAdminPost, useUpdateArchiveSeo } from '../query/adminContentTypeQuery';
 import { useCurrentAccount } from '../query/currentAccountQuery';
 
@@ -16,6 +19,7 @@ function PostActions({ account, contentType, post }) {
 	const [message, setMessage] = useState('');
 	const canPublish = canActOnPost(account, post, 'publish');
 	const canDelete = canActOnPost(account, post, 'delete');
+
 	async function act(action) {
 		if (action === 'trash' && !globalThis.confirm(`Move ${post.title} to trash?`)) return;
 		const input = {
@@ -25,6 +29,7 @@ function PostActions({ account, contentType, post }) {
 		const result = await mutation.mutateAsync({ action, id: post.id, input });
 		setMessage(result.body?.message ?? (result.ok ? 'Post updated' : 'Unable to update post'));
 	}
+
 	return (
 		<div className="grid gap-1">
 			<div className="flex flex-wrap gap-2">
@@ -68,11 +73,16 @@ function PostActions({ account, contentType, post }) {
 	);
 }
 
-export default function AdminContentTypePage({ contentType, createPath, pluralLabel }) {
+export default function AdminContentTypePage({ manifest }) {
+	const { locale } = useBackofficeI18n();
+	const contentType = manifest.id;
+	const basePath = `/admin/${manifest.adminSegment}`;
+	const pluralLabel = getPostTypeLabel(manifest, locale, 'plural');
 	const { data, error, isPending } = useAdminContentType(contentType);
 	const { data: account } = useCurrentAccount();
 	const seoMutation = useUpdateArchiveSeo(contentType);
 	const canManageArchive = account.permissions.some((permission) => ['posts.edit_all', 'posts.review_all'].includes(permission));
+
 	if (isPending)
 		return (
 			<main className="p-6">
@@ -87,18 +97,18 @@ export default function AdminContentTypePage({ contentType, createPath, pluralLa
 				<p role="alert">{error.message}</p>
 			</main>
 		);
+
 	async function saveSeo(event) {
 		event.preventDefault();
 		const form = new FormData(event.currentTarget);
 		await seoMutation.mutateAsync({ description: form.get('description'), title: form.get('title') });
 	}
+
 	return (
 		<main className="grid gap-8 p-6">
 			<header>
 				<h1 className="text-4xl font-bold">{pluralLabel}</h1>
-				<Link reloadDocument to={createPath}>
-					Add new
-				</Link>
+				<Link to={`${basePath}/new`}>Add new</Link>
 			</header>
 			<table>
 				<thead>
@@ -113,12 +123,12 @@ export default function AdminContentTypePage({ contentType, createPath, pluralLa
 				<tbody>
 					{data.posts.map((post) => (
 						<tr key={post.id}>
-							<td>{post.status === 'trashed' ? post.title : <Link to={`/admin/${contentType}s/${post.id}/edit`}>{post.title}</Link>}</td>
+							<td>{post.status === 'trashed' ? post.title : <Link to={`${basePath}/${post.id}/edit`}>{post.title}</Link>}</td>
 							<td>{post.author}</td>
 							<td>{post.status}</td>
 							<td>
 								{new Date(post.updated_at).toLocaleDateString()}{' '}
-								{post.status !== 'trashed' && <Link to={`/admin/${contentType}s/${post.id}/edit`}>Edit</Link>}
+								{post.status !== 'trashed' && <Link to={`${basePath}/${post.id}/edit`}>Edit</Link>}
 							</td>
 							<td>
 								<PostActions account={account} contentType={contentType} post={post} />

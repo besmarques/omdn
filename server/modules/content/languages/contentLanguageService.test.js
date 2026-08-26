@@ -1,9 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { enabledPostTypes, getPostTypeRouteDefault } from '#shared/postTypes.js';
 import createContentLanguageService from './contentLanguageService';
 
-function routes(article, recipe) {
-	return { article, recipe };
+function routes(locale, overrides = {}) {
+	return Object.fromEntries(
+		enabledPostTypes.map((postType) => [
+			postType.id,
+			overrides[postType.id] ?? getPostTypeRouteDefault(postType, locale),
+		]),
+	);
 }
 
 function configuredLanguages() {
@@ -14,7 +20,7 @@ function configuredLanguages() {
 			label: 'Portuguese',
 			locale: 'pt',
 			nativeName: 'Português',
-			routes: routes('artigos', 'receitas'),
+			routes: routes('pt'),
 			sortOrder: 0,
 		},
 		{
@@ -23,7 +29,7 @@ function configuredLanguages() {
 			label: 'English',
 			locale: 'en',
 			nativeName: 'English',
-			routes: routes('articles', 'recipes'),
+			routes: routes('en'),
 			sortOrder: 1,
 		},
 		{
@@ -32,7 +38,7 @@ function configuredLanguages() {
 			label: 'French',
 			locale: 'fr',
 			nativeName: 'Français',
-			routes: routes('articles', 'recettes'),
+			routes: routes('fr'),
 			sortOrder: 2,
 		},
 	];
@@ -83,8 +89,8 @@ describe('content language service', () => {
 				{
 					defaultLocale: 'en',
 					languages: [
-						{ active: true, label: 'Portuguese', locale: 'pt', nativeName: 'Português', routes: routes('artigos', 'receitas') },
-						{ active: false, label: 'English', locale: 'en', nativeName: 'English', routes: routes('articles', 'recipes') },
+						{ active: true, label: 'Portuguese', locale: 'pt', nativeName: 'Português', routes: routes('pt') },
+						{ active: false, label: 'English', locale: 'en', nativeName: 'English', routes: routes('en') },
 					],
 				},
 				7,
@@ -99,13 +105,15 @@ describe('content language service', () => {
 			update: vi.fn().mockResolvedValue(stored),
 		};
 		const service = createContentLanguageService(repository);
+		const portugueseRoutes = Object.fromEntries(Object.entries(routes('pt')).map(([contentType, segment]) => [contentType, ` ${segment.toUpperCase()} `]));
+		const englishRoutes = Object.fromEntries(Object.entries(routes('en')).map(([contentType, segment]) => [contentType, segment.toUpperCase()]));
 
 		await service.update(
 			{
 				defaultLocale: 'PT',
 				languages: [
-					{ active: true, label: 'Portuguese', locale: 'PT', nativeName: 'Português', routes: routes(' ARTIGOS ', ' RECEITAS ') },
-					{ active: true, label: 'English', locale: 'EN', nativeName: 'English', routes: routes('ARTICLES', 'RECIPES') },
+					{ active: true, label: 'Portuguese', locale: 'PT', nativeName: 'Português', routes: portugueseRoutes },
+					{ active: true, label: 'English', locale: 'EN', nativeName: 'English', routes: englishRoutes },
 				],
 			},
 			7,
@@ -115,8 +123,8 @@ describe('content language service', () => {
 			{
 				defaultLocale: 'pt',
 				languages: [
-					{ active: true, label: 'Portuguese', locale: 'pt', nativeName: 'Português', routes: routes('artigos', 'receitas') },
-					{ active: true, label: 'English', locale: 'en', nativeName: 'English', routes: routes('articles', 'recipes') },
+					{ active: true, label: 'Portuguese', locale: 'pt', nativeName: 'Português', routes: routes('pt') },
+					{ active: true, label: 'English', locale: 'en', nativeName: 'English', routes: routes('en') },
 				],
 			},
 			7,
@@ -131,7 +139,15 @@ describe('content language service', () => {
 			service.update(
 				{
 					defaultLocale: 'pt',
-					languages: [{ active: true, label: 'Portuguese', locale: 'pt', nativeName: 'Português', routes: routes('conteudo', 'conteudo') }],
+					languages: [
+						{
+							active: true,
+							label: 'Portuguese',
+							locale: 'pt',
+							nativeName: 'Português',
+							routes: routes('pt', { article: 'conteudo', recipe: 'conteudo' }),
+						},
+					],
 				},
 				7,
 			),

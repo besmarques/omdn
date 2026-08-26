@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useFetcher } from 'react-router';
 
 import PostDescriptionEditor from '@/content/posts/PostDescriptionEditor';
-import { parseRecipeArticleSource, serializeRecipeArticleSource } from '@/content/recipes/recipeSchema';
+import { parseRecipeArticleSource, serializeRecipeArticleSource } from '#post-types/recipe/schema.js';
 import PageRenderer from '@/presentation/PageRenderer';
 
 export default function RecipeEditorProofPage({ page }) {

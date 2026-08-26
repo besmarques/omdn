@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
 
-import createPublicRecipeRepository from '#server/modules/content/recipes/publicRecipeRepository';
-import createPublicRecipeService from '#server/modules/content/recipes/publicRecipeService';
+import createPublicPostRepository from '#server/modules/content/posts/publicPostRepository';
+import createPublicPostService from '#server/modules/content/posts/publicPostService';
+import { parseRecipeArticleSource } from '#post-types/recipe/schema.js';
 
 import { applyTestDatabaseSeeds, createTestDatabaseConnection, createTestDatabasePool } from './database.js';
 
@@ -60,7 +61,7 @@ async function readPostPermissions(database) {
 
 test('applies the content schema and scoped editorial seed idempotently', async () => {
 	const database = await createTestDatabaseConnection();
-	const publicRecipes = createPublicRecipeService(createPublicRecipeRepository(database));
+	const publicRecipes = createPublicPostService(createPublicPostRepository(database, { contentType: 'recipe' }), { parseSource: parseRecipeArticleSource });
 
 	try {
 		const [tables] = await database.execute(
@@ -84,7 +85,7 @@ test('applies the content schema and scoped editorial seed idempotently', async 
 		await expect(publicRecipes.getBySlug('bolachas-de-gengibre')).resolves.toMatchObject({
 			canonicalSlug: 'bolachas-de-gengibre',
 			redirect: false,
-			recipe: {
+			post: {
 				author: { displayName: 'Cozinha OMDN' },
 				source: { kind: 'recipe', schemaVersion: 1 },
 				title: 'Bolachas de gengibre',
@@ -105,7 +106,7 @@ test('applies the content schema and scoped editorial seed idempotently', async 
 
 test('enforces revision ownership, canonical slugs, active schedules, and deletion ordering', async () => {
 	const database = await createTestDatabaseConnection();
-	const publicRecipes = createPublicRecipeService(createPublicRecipeRepository(database));
+	const publicRecipes = createPublicPostService(createPublicPostRepository(database, { contentType: 'recipe' }), { parseSource: parseRecipeArticleSource });
 
 	try {
 		const [userResult] = await database.execute(
@@ -211,7 +212,7 @@ test('enforces revision ownership, canonical slugs, active schedules, and deleti
 		await expect(publicRecipes.getBySlug('content-schema-recipe')).resolves.toMatchObject({
 			canonicalSlug: 'content-schema-recipe',
 			redirect: false,
-			recipe: {
+			post: {
 				source: { title: 'Content schema recipe' },
 				title: 'Content schema recipe',
 			},
@@ -289,7 +290,7 @@ test('enforces revision ownership, canonical slugs, active schedules, and deleti
 test('editing a published recipe creates a draft revision without replacing the published revision', async () => {
 	const database = createTestDatabasePool();
 	const editPosts = createEditPostRepository(database);
-	const publicRecipes = createPublicRecipeService(createPublicRecipeRepository(database));
+	const publicRecipes = createPublicPostService(createPublicPostRepository(database, { contentType: 'recipe' }), { parseSource: parseRecipeArticleSource });
 
 	let userId;
 	let authorId;
@@ -464,7 +465,7 @@ test('editing a published recipe creates a draft revision without replacing the 
 		);
 
 		await expect(publicRecipes.getBySlug('published-edit-integrity-test')).resolves.toMatchObject({
-			recipe: {
+			post: {
 				source: {
 					title: 'Published recipe title',
 				},
@@ -572,7 +573,7 @@ test('editing a published recipe creates a draft revision without replacing the 
 		});
 
 		await expect(publicRecipes.getBySlug('published-edit-integrity-test')).resolves.toMatchObject({
-			recipe: {
+			post: {
 				source: {
 					title: 'Published recipe title',
 				},

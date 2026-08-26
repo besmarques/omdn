@@ -31,7 +31,7 @@ const vite = await createViteServer({
 });
 
 await Promise.all(
-	['/src/entry.client.jsx', '/src/routes/admin-recipe-new.jsx', '/src/routes/admin-article-new.jsx'].map((url) => vite.warmupRequest(url)),
+	['/src/entry.client.jsx', '/src/routes/admin-post-type-new.jsx', '/src/routes/public-content.jsx'].map((url) => vite.warmupRequest(url)),
 );
 
 const { app, db, services, workerLifecycle } = createApplication(config, {
@@ -39,12 +39,20 @@ const { app, db, services, workerLifecycle } = createApplication(config, {
 		publicFiles: vite.middlewares,
 		requestHandler: createRequestHandler({
 			build: () => vite.ssrLoadModule('virtual:react-router/server-build'),
-			getLoadContext: createFrameworkRequestContext({ services: frameworkServices.framework }),
+			getLoadContext: async (req, res) => {
+				const contexts = await vite.ssrLoadModule('/src/framework/contexts.js');
+
+				return createFrameworkRequestContext({
+					contexts,
+					services: frameworkServices.framework,
+				})(req, res);
+			},
 			mode: config.appEnvironment,
 		}),
 	}),
 });
 
+await services.postTypes.sync();
 workerLifecycle.start();
 
 const server = app.listen(config.port, () => {

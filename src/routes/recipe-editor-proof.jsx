@@ -1,7 +1,7 @@
 import { data } from 'react-router';
 
 import { sanitizePostDescriptionHtml } from '@/content/posts/postDescriptionSanitizer.server';
-import { parseRecipeArticleSource, restoreRecipeArticleSource, serializeRecipeArticleSource } from '@/content/recipes/recipeSchema';
+import { parseRecipeArticleSource, restoreRecipeArticleSource, serializeRecipeArticleSource } from '#post-types/recipe/schema.js';
 import RecipeEditorProofPage from '@/pages/dev/RecipeEditorProofPage';
 import { pagePresentationExamples } from '@/pages/dev/pagePresentationExamples';
 

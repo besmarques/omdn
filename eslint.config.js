@@ -13,7 +13,7 @@ export default defineConfig([
 	},
 
 	{
-		files: ['src/**/*.{js,jsx}'],
+		files: ['src/**/*.{js,jsx}', 'post-types/**/*.{js,jsx}'],
 		extends: [reactHooks.configs.flat.recommended, reactRefresh.configs.vite],
 		languageOptions: {
 			globals: globals.browser,
@@ -35,7 +35,7 @@ export default defineConfig([
 	},
 
 	{
-		files: ['server/**/*.js', 'scripts/**/*.js', 'tests/e2e/**/*.js', '*.config.js'],
+		files: ['server/**/*.js', 'scripts/**/*.js', 'tests/e2e/**/*.js', 'post-types/*/server/**/*.js', 'post-types/*/database/**/*.js', '*.config.js'],
 		languageOptions: {
 			globals: globals.node,
 		},

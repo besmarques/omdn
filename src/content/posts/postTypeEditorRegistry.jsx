@@ -1,29 +1,18 @@
-import RecipeFields from '../recipes/RecipeFields';
-
-const postTypeEditorRegistry = Object.freeze({
-	article: Object.freeze({
-		MainFields: null,
-		SidebarFields: null,
-	}),
-
-	recipe: Object.freeze({
-		MainFields: RecipeFields,
-		SidebarFields: null,
-	}),
-});
+import { getAdminPostType } from '#post-types/adminRegistry.js';
 
 export function getPostTypeEditorDefinition(contentType) {
-	const definition = postTypeEditorRegistry[contentType];
+	const definition = getAdminPostType(contentType);
 
 	if (!definition) {
 		throw new TypeError(`Unsupported post editor content type: ${contentType}`);
 	}
 
-	return definition;
+	return Object.freeze({
+		MainFields: definition.admin?.MainFields ?? null,
+		SidebarFields: definition.admin?.SidebarFields ?? null,
+	});
 }
 
 export function supportsPostTypeEditor(contentType) {
-	return Object.hasOwn(postTypeEditorRegistry, contentType);
+	return Boolean(getAdminPostType(contentType));
 }
-
-export { postTypeEditorRegistry };

@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router';
 
+import { getPostTypeManifest } from '#shared/postTypes.js';
 import { Button } from '../../components/ui/button';
 import { NativeSelect, NativeSelectOption } from '../../components/ui/native-select';
 import { useBackofficeTranslation } from '../../i18n/BackofficeI18n';
@@ -35,7 +36,7 @@ export function PostTranslationsField({ contentType, post }) {
 
 	async function createTranslation(locale) {
 		const result = await mutation.mutateAsync(locale);
-		if (result.ok) navigate(`/admin/${contentType}s/${result.body.data.id}/edit`);
+		if (result.ok) navigate(`/admin/${getPostTypeManifest(contentType).adminSegment}/${result.body.data.id}/edit`);
 	}
 
 	return (
@@ -64,7 +65,7 @@ export function PostTranslationsField({ contentType, post }) {
 										size="sm"
 										type="button"
 										variant="outline"
-										onClick={() => navigate(`/admin/${contentType}s/${translation.id}/edit`)}
+										onClick={() => navigate(`/admin/${getPostTypeManifest(contentType).adminSegment}/${translation.id}/edit`)}
 									>
 										{t('common.open')}
 									</Button>

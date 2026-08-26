@@ -1,6 +1,18 @@
 import { RouterContextProvider } from 'react-router';
 
-import { applicationServicesContext, clockContext, principalContext, requestIdContext } from '#framework/contexts';
+import {
+	applicationServicesContext,
+	clockContext,
+	principalContext,
+	requestIdContext,
+} from '#framework/contexts';
+
+const defaultContexts = Object.freeze({
+	applicationServicesContext,
+	clockContext,
+	principalContext,
+	requestIdContext,
+});
 
 const guestPrincipal = Object.freeze({
 	authenticated: false,
@@ -29,17 +41,18 @@ export default function createFrameworkRequestContext({
 	clock = Object.freeze({
 		now: () => new Date(),
 	}),
+	contexts = defaultContexts,
 }) {
 	return function getLoadContext(req) {
 		const context = new RouterContextProvider();
 
-		context.set(applicationServicesContext, services);
+		context.set(contexts.applicationServicesContext, services);
 
-		context.set(clockContext, clock);
+		context.set(contexts.clockContext, clock);
 
-		context.set(principalContext, createPrincipal(req.auth));
+		context.set(contexts.principalContext, createPrincipal(req.auth));
 
-		context.set(requestIdContext, req.correlationId);
+		context.set(contexts.requestIdContext, req.correlationId);
 
 		return context;
 	};

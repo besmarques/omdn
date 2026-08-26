@@ -7,6 +7,7 @@ import createGracefulShutdown from '#server/shutdown';
 const config = loadServerConfig(process.env);
 const { app, db, services, workerLifecycle } = createApplication(config);
 
+await services.postTypes.sync();
 workerLifecycle.start();
 
 const server = app.listen(config.port, () => {

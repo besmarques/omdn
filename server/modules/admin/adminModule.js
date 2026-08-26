@@ -2,18 +2,12 @@ import createAdminAccessController from '#server/modules/admin/access/adminAcces
 import createAdminAccessRepository from '#server/modules/admin/access/adminAccessRepository';
 import createAdminAccessService from '#server/modules/admin/access/adminAccessService';
 import createAdminRoutes from '#server/modules/admin/adminRoutes';
-import createArticleController from '#server/modules/admin/articles/createArticleController';
-import createArticleRepository from '#server/modules/admin/articles/createArticleRepository';
-import createArticleService from '#server/modules/admin/articles/createArticleService';
 import createAdminContentTypeController from '#server/modules/admin/contentTypes/adminContentTypeController';
 import createAdminContentTypeRepository from '#server/modules/admin/contentTypes/adminContentTypeRepository';
 import createEditPostController from '#server/modules/admin/posts/editPostController';
 import createEditPostRepository from '#server/modules/admin/posts/editPostRepository';
 import createPostLifecycleController from '#server/modules/admin/posts/postLifecycleController';
 import createPostLifecycleRepository from '#server/modules/admin/posts/postLifecycleRepository';
-import createRecipeController from '#server/modules/admin/recipes/createRecipeController';
-import createRecipeRepository from '#server/modules/admin/recipes/createRecipeRepository';
-import createRecipeService from '#server/modules/admin/recipes/createRecipeService';
 import createTestAdminAccessController from '#server/modules/admin/testAccess/testAdminAccessController';
 import createTestAdminAccessService from '#server/modules/admin/testAccess/testAdminAccessService';
 import createContentLanguageController from '#server/modules/content/languages/contentLanguageController';
@@ -23,6 +17,7 @@ import createLocalMediaStorage from '#server/modules/media/localMediaStorage';
 import createMediaController from '#server/modules/media/mediaController';
 import createMediaRepository from '#server/modules/media/mediaRepository';
 import createMediaService from '#server/modules/media/mediaService';
+import { enabledServerPostTypes } from '#post-types/serverRegistry.js';
 
 export default function createAdminModule(db, config, { jobs = null } = {}) {
 	const testAdminAccessService = createTestAdminAccessService();
@@ -30,18 +25,22 @@ export default function createAdminModule(db, config, { jobs = null } = {}) {
 	const contentLanguageController = createContentLanguageController(contentLanguages);
 	const testAdminAccessController = createTestAdminAccessController(testAdminAccessService);
 	const adminAccessController = createAdminAccessController(createAdminAccessService(createAdminAccessRepository(db)));
-	const recipeController = createRecipeController(createRecipeService(createRecipeRepository(db), { languages: contentLanguages }));
-	const articleController = createArticleController(createArticleService(createArticleRepository(db), { languages: contentLanguages }));
+	const postTypeControllers = enabledServerPostTypes.map((definition) => ({
+		controller: definition.createAdminController(db, { languages: contentLanguages }),
+		manifest: definition.manifest,
+	}));
+	const editPostTypes = new Map(
+		enabledServerPostTypes.map((definition) => [
+			definition.manifest.id,
+			{
+				normalize: definition.createEditNormalizer({ languages: contentLanguages }),
+				schema: definition.createSchema,
+			},
+		]),
+	);
 	const contentTypeController = createAdminContentTypeController(createAdminContentTypeRepository(db));
 	const editPostRepository = createEditPostRepository(db);
-	const editPostController = createEditPostController(
-		editPostRepository,
-		{
-			article: createArticleService(async (record) => record, { languages: contentLanguages }),
-			recipe: createRecipeService(async (record) => record, { languages: contentLanguages }),
-		},
-		{ languages: contentLanguages },
-	);
+	const editPostController = createEditPostController(editPostRepository, editPostTypes, { languages: contentLanguages });
 	const postLifecycleController = createPostLifecycleController(editPostRepository, createPostLifecycleRepository(db));
 	const mediaRepository = createMediaRepository(db);
 	const mediaStorage = createLocalMediaStorage(config?.mediaStoragePath ?? 'storage/media');
@@ -49,13 +48,12 @@ export default function createAdminModule(db, config, { jobs = null } = {}) {
 
 	return createAdminRoutes({
 		adminAccessController,
-		articleController,
 		contentLanguageController,
 		contentTypeController,
 		editPostController,
 		mediaController,
 		postLifecycleController,
-		recipeController,
+		postTypeControllers,
 		testAdminAccessController,
 	});
 }

@@ -2,14 +2,16 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 import { describe, expect, it } from 'vitest';
 
+import enabledPostTypes from '../../../post-types.config.js';
 import PostTypeEditorFields from './PostTypeEditorFields';
 import { getPostTypeEditorDefinition, supportsPostTypeEditor } from './postTypeEditorRegistry';
 
 describe('post-type editor fields', () => {
-	it('registers supported post types', () => {
-		expect(supportsPostTypeEditor('article')).toBe(true);
-		expect(supportsPostTypeEditor('recipe')).toBe(true);
-		expect(supportsPostTypeEditor('travel')).toBe(false);
+	it('registers every enabled post type', () => {
+		for (const postType of enabledPostTypes) {
+			expect(supportsPostTypeEditor(postType.id)).toBe(true);
+		}
+		expect(supportsPostTypeEditor('unsupported')).toBe(false);
 	});
 
 	it('renders recipe fields in the main editor slot', () => {
@@ -42,7 +44,7 @@ describe('post-type editor fields', () => {
 	});
 
 	it('rejects unsupported post types and placements', () => {
-		expect(() => getPostTypeEditorDefinition('travel')).toThrow('Unsupported post editor content type: travel');
+		expect(() => getPostTypeEditorDefinition('unsupported')).toThrow('Unsupported post editor content type: unsupported');
 
 		expect(() => renderToStaticMarkup(<PostTypeEditorFields contentType="article" placement="footer" />)).toThrow(
 			'Unsupported post editor placement: footer',

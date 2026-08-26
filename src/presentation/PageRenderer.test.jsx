@@ -14,6 +14,7 @@ describe('page presentation renderer', () => {
 		const html = renderToStaticMarkup(
 			<PageRenderer
 				page={{
+					postType: 'recipe',
 					content: {
 						cookMinutes: 5,
 						description: 'Quick test biscuits.',

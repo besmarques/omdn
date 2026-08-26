@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
+import { getAdminPostType } from '#post-types/adminRegistry.js';
+import { localizedContentTypePath } from '#shared/contentLanguages.js';
 import PostEditor from '../content/posts/PostEditor';
 import PostEditorSidebarFields from '../content/posts/PostEditorSidebarFields';
 import PostMainFields from '../content/posts/PostMainFields';
@@ -8,47 +10,12 @@ import PostMediaFields from '../content/posts/PostMediaFields';
 import { PostTranslationsField } from '../content/posts/PostLanguageFields';
 import PostTypeEditorFields from '../content/posts/PostTypeEditorFields';
 import SeoEditor from '../content/seo/SeoEditor';
-import { localizedContentTypePath } from '#shared/contentLanguages.js';
 import { useAdminContentType, useAdminPost, useTransitionAdminPost, useUpdateAdminPost } from '../query/adminContentTypeQuery';
 import { useCurrentAccount } from '../query/currentAccountQuery';
 
-function linesFromIngredients(items = []) {
-	return items.map((item) => [item.quantity, item.unit, item.name].filter(Boolean).join(' | ')).join('\n');
-}
-
-function parseIngredients(value) {
-	return value
-		.split('\n')
-		.map((line) => line.trim())
-		.filter(Boolean)
-		.map((line, index) => {
-			const [quantity, unit, ...name] = line.split('|').map((part) => part.trim());
-
-			return {
-				id: `ingredient-${index + 1}`,
-				name: name.join(' | '),
-				...(quantity ? { quantity } : {}),
-				...(unit ? { unit } : {}),
-			};
-		});
-}
-
-function parseInstructions(value) {
-	return value
-		.split('\n')
-		.map((line) => line.trim())
-		.filter(Boolean)
-		.map((text, index) => ({
-			id: `step-${index + 1}`,
-			text,
-		}));
-}
-
 function textFromHtml(value) {
 	const element = document.createElement('div');
-
 	element.innerHTML = value;
-
 	return (element.textContent ?? '').replace(/\s+/gu, ' ').trim();
 }
 
@@ -60,11 +27,15 @@ function canPublishPost(account, post) {
 }
 
 function LoadedEditor({ account, contentType, post, taxonomies }) {
+	const definition = getAdminPostType(contentType);
+	if (!definition) throw new TypeError(`Unsupported post type: ${contentType}`);
+
 	const navigate = useNavigate();
 	const mutation = useUpdateAdminPost(contentType, post.id);
 	const transitionMutation = useTransitionAdminPost(contentType);
 	const canPublish = canPublishPost(account, post);
 	const source = post.source;
+	const editorAdapter = definition.admin.editor;
 
 	const [title, setTitle] = useState(source.title);
 	const [slug, setSlug] = useState(post.slug);
@@ -74,27 +45,13 @@ function LoadedEditor({ account, contentType, post, taxonomies }) {
 	const [message, setMessage] = useState('');
 	const [media, setMedia] = useState(post.media);
 	const [publication, setPublication] = useState('save');
+	const [typeState, setTypeState] = useState(() => editorAdapter.createEditorState(source));
 
-	const [ingredients, setIngredients] = useState(contentType === 'recipe' ? linesFromIngredients(source.ingredients) : '');
-
-	const [instructions, setInstructions] = useState(contentType === 'recipe' ? source.instructions.map(({ text }) => text).join('\n') : '');
-
-	const typeFieldProps =
-		contentType === 'recipe'
-			? {
-					ingredients,
-					instructions,
-					onIngredientsChange: (event) => setIngredients(event.target.value),
-					onInstructionsChange: (event) => setInstructions(event.target.value),
-					values: source,
-				}
-			: {};
+	const typeFieldProps = editorAdapter.editorFieldProps({ setState: setTypeState, source, state: typeState });
 
 	async function submit(event) {
 		event.preventDefault();
-
 		const form = new FormData(event.currentTarget);
-
 		const common = {
 			categoryId: form.get('categoryId') ? Number(form.get('categoryId')) : undefined,
 			description,
@@ -113,23 +70,7 @@ function LoadedEditor({ account, contentType, post, taxonomies }) {
 			tagIds: form.getAll('tagIds').map(Number),
 			title,
 		};
-
-		const payload =
-			contentType === 'recipe'
-				? {
-						...common,
-						cookMinutes: Number(form.get('cookMinutes')),
-						difficulty: form.get('difficulty'),
-						ingredients: parseIngredients(ingredients),
-						instructions: parseInstructions(instructions),
-						prepMinutes: Number(form.get('prepMinutes')),
-						yield: {
-							quantity: Number(form.get('yieldQuantity')),
-							unit: form.get('yieldUnit'),
-						},
-					}
-				: common;
-
+		const payload = editorAdapter.buildEditPayload({ common, form, source, state: typeState });
 		const result = await mutation.mutateAsync(payload);
 
 		if (!result.ok) {
@@ -154,7 +95,7 @@ function LoadedEditor({ account, contentType, post, taxonomies }) {
 			}
 		}
 
-		navigate(`/admin/${contentType}s`);
+		navigate(`/admin/${definition.manifest.adminSegment}`);
 	}
 
 	return (
@@ -162,9 +103,9 @@ function LoadedEditor({ account, contentType, post, taxonomies }) {
 			errors={{}}
 			message={message}
 			onSubmit={submit}
-			submitLabel={`Update ${contentType}`}
+			submitLabel={`Update ${definition.manifest.labels.en.singular.toLowerCase()}`}
 			submitting={mutation.isPending || transitionMutation.isPending}
-			title={`Edit ${contentType}`}
+			title={`Edit ${definition.manifest.labels.en.singular.toLowerCase()}`}
 			sidebar={
 				<>
 					<PostTranslationsField contentType={contentType} post={post} />
@@ -181,7 +122,6 @@ function LoadedEditor({ account, contentType, post, taxonomies }) {
 					/>
 
 					<PostTypeEditorFields componentProps={typeFieldProps} contentType={contentType} placement="sidebar" />
-
 					<PostMediaFields onChange={setMedia} value={media} />
 				</>
 			}
@@ -204,7 +144,7 @@ function LoadedEditor({ account, contentType, post, taxonomies }) {
 			<PostTypeEditorFields componentProps={typeFieldProps} contentType={contentType} placement="main" />
 
 			<SeoEditor
-				content={contentType === 'recipe' ? `${ingredients}\n${instructions}` : description}
+				content={editorAdapter.seoContent({ description, source, state: typeState })}
 				description={description}
 				excerpt={excerpt}
 				focusKeyword={post.focus_keyword}

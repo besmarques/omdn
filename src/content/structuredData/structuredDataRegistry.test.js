@@ -34,9 +34,21 @@ describe('structured-data registry', () => {
 			headline: 'Christmas news',
 		});
 		expect(supportsStructuredData('article')).toBe(true);
+		expect(
+			createPostStructuredData(
+				'travel',
+				{ description: 'Christmas destinations', kind: 'travel', schemaVersion: 1, title: 'Christmas in Europe' },
+				{ author: 'Maria' },
+			),
+		).toMatchObject({
+			'@type': 'Article',
+			author: { name: 'Maria' },
+			headline: 'Christmas in Europe',
+		});
+		expect(supportsStructuredData('travel')).toBe(true);
 	});
 
 	it('rejects an unregistered content type', () => {
-		expect(() => createPostStructuredData('travel', {}, {})).toThrow('Unsupported structured-data content type');
+		expect(() => createPostStructuredData('unsupported', {}, {})).toThrow('Unsupported structured-data content type');
 	});
 });

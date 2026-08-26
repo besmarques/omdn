@@ -1,3 +1,5 @@
+import { getPostTypeManifest } from '#shared/postTypes.js';
+
 function normalized(value) {
 	return String(value ?? '')
 		.trim()
@@ -20,7 +22,7 @@ export function analyzeSeo({ content, description, excerpt, focusKeyword, hasIma
 	const metaDescription = normalized(rawSeoDescription);
 	const body = normalized([description, excerpt, content].filter(Boolean).join(' '));
 	const wordCount = words(body).length;
-	const minimumWords = type === 'recipe' ? 150 : 300;
+	const minimumWords = getPostTypeManifest(type)?.seo?.minimumWords ?? 300;
 	const hasKeyword = (value) => Boolean(keyword && normalized(value).includes(keyword));
 
 	const groups = [

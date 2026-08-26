@@ -7,7 +7,8 @@
 		"#content/*": "./src/content/*",
 		"#framework/*": "./src/framework/*.js",
 		"#server/*": "./server/*.js",
-		"#shared/*": "./shared/*"
+		"#shared/*": "./shared/*",
+		"#post-types/*": "./post-types/*"
 	},
 	"scripts": {
 		"test": "vitest run",

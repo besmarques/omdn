@@ -72,10 +72,7 @@ export default function createApp(db, config, services, { frontend: providedFron
 
 	app.use(
 		'/api',
-		createContentModule({
-			publicArticles: services.publicArticles,
-			publicRecipes: services.publicRecipes,
-		}),
+		createContentModule({ publicContent: services.publicContent }),
 	);
 
 	// Generic API routes and API 404 handling

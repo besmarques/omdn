@@ -1,7 +1,21 @@
 import { contentTypeRouteDefaults, normalizeContentLocale, normalizeContentRouteSegment } from '#shared/contentLanguages.js';
+import { enabledPostTypes, getPostTypeRouteDefault } from '#shared/postTypes.js';
 
 const routeTypes = Object.freeze(Object.keys(contentTypeRouteDefaults));
 const reservedRouteSegments = new Set(['account', 'admin', 'api', 'assets', 'dev', 'media', 'omdn-admin', 'omdn-register', 'verify-email']);
+
+function routesForLanguage(language) {
+	return Object.fromEntries(
+		enabledPostTypes.map((postType) => [
+			postType.id,
+			language.routes?.[postType.id] ?? getPostTypeRouteDefault(postType, language.locale),
+		]),
+	);
+}
+
+function normalizeStoredLanguage(language) {
+	return { ...language, routes: routesForLanguage(language) };
+}
 
 function normalizeLanguage(language, index) {
 	const locale = normalizeContentLocale(language?.locale);
@@ -15,9 +29,7 @@ function normalizeLanguage(language, index) {
 	const routes = {};
 	for (const contentType of routeTypes) {
 		const segment = normalizeContentRouteSegment(language?.routes?.[contentType]);
-		if (!segment || segment.length > 120) {
-			throw new TypeError(`Invalid ${contentType} URL segment for ${locale}`);
-		}
+		if (!segment || segment.length > 120) throw new TypeError(`Invalid ${contentType} URL segment for ${locale}`);
 		routes[contentType] = segment;
 	}
 
@@ -36,14 +48,13 @@ function normalizeLanguage(language, index) {
 
 export default function createContentLanguageService(repository) {
 	async function list() {
-		return repository.list();
+		return (await repository.list()).map(normalizeStoredLanguage);
 	}
 
 	async function getPublicConfig() {
-		const languages = await repository.list();
+		const languages = await list();
 		const defaultLanguage = languages.find((language) => language.default);
 		if (!defaultLanguage) throw new Error('Content language configuration has no default language');
-
 		return {
 			defaultLocale: defaultLanguage.locale,
 			languages: languages.filter((language) => language.active),
@@ -55,12 +66,10 @@ export default function createContentLanguageService(repository) {
 		if (requestedLocale === null || requestedLocale === undefined || requestedLocale === '') {
 			return { ...config, locale: config.defaultLocale, prefixed: false };
 		}
-
 		const locale = normalizeContentLocale(requestedLocale);
 		if (!locale) return null;
 		const language = config.languages.find((candidate) => candidate.locale === locale);
 		if (!language) return null;
-
 		return {
 			...config,
 			locale,
@@ -83,10 +92,8 @@ export default function createContentLanguageService(repository) {
 		if (!settings || !Array.isArray(settings.languages) || settings.languages.length === 0) {
 			throw new TypeError('At least one content language is required');
 		}
-
 		const defaultLocale = normalizeContentLocale(settings.defaultLocale);
 		if (!defaultLocale) throw new TypeError('Choose a valid default content language');
-
 		const languages = settings.languages.map(normalizeLanguage);
 		if (new Set(languages.map(({ locale }) => locale)).size !== languages.length) {
 			throw new TypeError('Each content language can only appear once');
@@ -106,7 +113,7 @@ export default function createContentLanguageService(repository) {
 		if (!defaultLanguage.active) throw new TypeError('The default language must be active');
 		if (!languages.some(({ active }) => active)) throw new TypeError('At least one content language must be active');
 
-		return repository.update({ defaultLocale, languages }, actorId);
+		return (await repository.update({ defaultLocale, languages }, actorId)).map(normalizeStoredLanguage);
 	}
 
 	return { getPublicConfig, list, resolveCreationLocale, resolvePublicLocale, update };
